@@ -54,7 +54,8 @@ get_perf <- function(m, d = NULL) {
 #'
 #' [xsl_run()] applies it automatically to a model with a `phi` parameter
 #' (e.g. `rescorla_wagner(..., phi = 5)`), to the mean of the simulations'
-#' matrices.
+#' matrices, or to each simulated learner's own matrix with
+#' `xslControl(scoring = "per_learner")`.
 #'
 #' @param m A word-by-object association matrix.
 #' @param phi Inverse temperature (choice sensitivity), `phi >= 0`: 0 is
@@ -75,6 +76,10 @@ softmax_weights <- function(m, phi) {
   dimnames(out) <- dimnames(m)
   out
 }
+
+# A model's choice rule (beyond choice_matrix()), as arguments to get_perf(),
+# mafc_test() and item_choices(). Every scoring path takes them from here.
+choice_args <- function(params) list(d = params[["ch_dec"]])
 
 # The matrix xsl_run() scores: a model's mean association matrix, as softmax
 # weights if the model has an inverse temperature `phi`.
@@ -474,8 +479,11 @@ correct_counts <- function(data, alternatives, correct) {
 with_lapse <- function(p, lapse, k = length(p)) (1 - lapse) * p + lapse / k
 
 # Log-likelihood of one condition's human test responses under a model's
-# learned matrix m (whose accuracy predictions are `perf`).
-condition_loglik <- function(m, perf, data, objective, lapse, d = NULL) {
+# learned matrix m (whose accuracy predictions are `perf`), chosen from with
+# choice_args() `args`. `probs`, if given, is the choice distribution for each
+# item (per-learner scoring's mean over learners), used instead of the one m
+# gives.
+condition_loglik <- function(m, perf, data, objective, lapse, args = list(), probs = NULL) {
   ch <- item_alternatives(m, data)
   if (objective == "binomial") {
     cnt <- correct_counts(data, ch$alternatives, ch$correct)
@@ -486,7 +494,7 @@ condition_loglik <- function(m, perf, data, objective, lapse, d = NULL) {
     stop("condition '", data$label, "' has no response_matrix, which the multinomial ",
          "objective needs; use objective = \"binomial\"", call. = FALSE)
   }
-  probs <- item_choices(m, data, d)$probs
+  if (is.null(probs)) probs <- do.call(item_choices, c(list(m, data), args))$probs
   counts <- item_counts(data, ch$alternatives)
   sum(vapply(seq_along(probs), \(i) {
     stats::dmultinom(counts[[i]], prob = with_lapse(probs[[i]], lapse), log = TRUE)
@@ -517,12 +525,17 @@ n_responses <- function(data) {
 #' otherwise among all objects, with word i's correct referent the i-th
 #' object (see [get_perf()]).
 #'
-#' @param m A word-by-object matrix, e.g. `xsl_run(mod, data)$fits[[1]]$matrix`.
+#' @param m A word-by-object matrix, e.g. `xsl_run(mod, data)$fits[[1]]$matrix`,
+#'   or a list of them, one per simulated learner, whose choice probabilities
+#'   are averaged. The list form is what [xsl_run()] scores with
+#'   `xslControl(scoring = "per_learner")`; get the learners' matrices by
+#'   also setting `keep_sims = TRUE`: `lapply(fit$sims, \(s) s$matrix)`.
 #' @param data The `xslData` condition `m` was learned from.
 #' @param d Optional choice exponent (a model's `ch_dec`; see [get_perf()]).
 #' @param phi Optional softmax inverse temperature (a model's `phi`; see
 #'   [softmax_weights()]). For a stochastic model, pass the mean matrix,
-#'   `matrix / n_sim`, as [xsl_run()] scores it.
+#'   `matrix / n_sim`, as [xsl_run()] scores it by default. For
+#'   [softmax_rl()]'s individual learners, `phi` is the model's `beta`.
 #' @param lapse Lapse rate: the probability of guessing uniformly among the
 #'   alternatives, mixed into `p` (0, the default, leaves `p` as the model's
 #'   choice rule gives it).
@@ -545,12 +558,15 @@ n_responses <- function(data) {
 #' ch$counts[[1]]  # what participants chose
 choice_probabilities <- function(m, data, d = NULL, lapse = 0, block = NULL, phi = NULL) {
   stopifnot("xslData" %in% class(data), lapse >= 0, lapse <= 1)
-  if (!is.null(phi)) m <- softmax_weights(m, phi)
   if (n_blocks(data) > 1) {
     if (is.null(block)) stop("`data` has ", n_blocks(data), " blocks; say which with `block`", call. = FALSE)
     data <- data_block(data, block)
   }
-  ch <- item_choices(m, data, d)
+  learners <- lapply(if (is.list(m) && !is.data.frame(m)) m else list(m), \(x) {
+    item_choices(if (is.null(phi)) x else softmax_weights(x, phi), data, d)
+  })
+  ch <- learners[[1]]
+  ch$probs <- lapply(Reduce(add_to, lapply(learners, `[[`, "probs")), \(p) p / length(learners))
   counts <- item_counts(data, ch$alternatives)
   tibble::tibble(item = seq_along(ch$correct), correct = ch$correct,
                  alternatives = ch$alternatives,

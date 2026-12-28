@@ -87,7 +87,8 @@ rich_get_richer_model <- function(params, data, control) {
 
 A constructor wraps the function and its parameter values in an `xslMod`.
 Set `stochastic = TRUE` if the model draws random numbers, so that
-`xsl_run()` averages `control$n_sim` simulations, and
+`xsl_run()` runs `control$n_sim` simulated learners (see `scoring` in
+`?xslControl` for how it combines them into a prediction), and
 `supports_start_matrix = TRUE` only if the function really uses
 `control$start_matrix` (otherwise `xsl_run()` stops rather than silently
 ignoring one).

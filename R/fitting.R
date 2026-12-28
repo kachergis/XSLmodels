@@ -20,6 +20,13 @@
 #'   predictions come from independent simulated learners: right on average,
 #'   but not one learner's trajectory.
 #'
+#'   How a stochastic model's `n_sim` simulated learners are combined into a
+#'   prediction depends on `control`'s `scoring` (see [xslControl()]): by
+#'   default choice is applied to their summed matrix, and with
+#'   `xslControl(scoring = "per_learner")` each learner answers the test alone
+#'   and `perf` is their mean choice probability. `matrix` is the summed matrix
+#'   either way.
+#'
 #'   With a likelihood objective (`xslControl(objective = "binomial")` or
 #'   `"multinomial"`), each fit also has `loglik`, the log-likelihood of that
 #'   condition's human test responses, and the result has `loglik` (summed
@@ -46,6 +53,10 @@ xsl_run <- function(model, data, control = xslControl()) {
   if (!model$stochastic) n_sim <- 1
   keep_sims <- isTRUE(control$keep_sims)
   objective <- control$objective %||% "sse"
+  # a deterministic model is a single learner, so both scorings are the same
+  per_learner <- isTRUE(model$stochastic) &&
+    (control$scoring %||% "summed") == "per_learner"
+  if (per_learner) learner_params <- learner_choice_params(model)
 
   if (control$reps > 1 && any(vapply(data, n_blocks, numeric(1)) > 1)) {
     stop("multi-block data sets its own number of training repetitions; ",
@@ -66,6 +77,8 @@ xsl_run <- function(model, data, control = xslControl()) {
     mat <- NULL
     responses <- NULL      # n_sim x n_words: each sim's final per-word accuracy
     sims <- if (keep_sims) vector("list", n_sim) else NULL
+    perf <- NULL           # per-learner scoring: running sums over learners of
+    probs <- NULL          # choice accuracy and (multinomial) distributions
     for (i in seq_len(n_sim)) {
       s <- model_fun(params = model_params, data = pos$train, control = ctrl)
       s <- relabel_fit(s, pos$voc, pos$ref)
@@ -78,28 +91,27 @@ xsl_run <- function(model, data, control = xslControl()) {
       }
       responses[i, ] <- pr
       if (keep_sims) sims[[i]] <- s
+      if (per_learner) {
+        m_i <- choice_matrix(s$matrix, 1, learner_params)
+        perf <- add_to(perf, score_items(m_i, dat, learner_params))
+        if (objective == "multinomial") {
+          probs <- add_to(probs, do.call(item_choices, c(list(m_i, dat), choice_args(learner_params)))$probs)
+        }
+      }
     }
-    # dat$test defaults to list() (not NULL) when unset -- length() check (not
-    # is.null()) is required so an xslData built without test isn't silently
-    # routed through mafc_test(mat, list()), which returns numeric(0) (and
-    # thus sse = 0, a false "perfect fit") rather than erroring
-    # score test trials by label (character), not position: a word's correct
-    # referent is the object with the same label, which is only the same
-    # *position* when the word and object label sets line up
-    # both scoring paths apply the model's choice rule: softmax with inverse
-    # temperature phi (if any, via choice_matrix()) and exponent ch_dec (if any)
     scored <- choice_matrix(mat, n_sim, model_params)
-    perf <- if (length(dat$test) > 0) {
-      mafc_test(scored, labelled_test(dat$test), d = model_params[["ch_dec"]])
+    if (per_learner) {
+      perf <- perf / n_sim
+      if (!is.null(probs)) probs <- lapply(probs, \(p) p / n_sim)
     } else {
-      get_perf(scored, d = model_params[["ch_dec"]])
+      perf <- score_items(scored, dat, model_params)
     }
     sse <- sum((perf - dat$accuracy) ^ 2)
     out <- list(sims = sims, responses = responses, perf = perf, matrix = mat,
                 sse = sse, data = dat)
     if (objective != "sse") {
       out$loglik <- condition_loglik(scored, perf, dat, objective, control$lapse %||% 0,
-                                     d = model_params[["ch_dec"]])
+                                     args = choice_args(model_params), probs = probs)
     }
     out
   }
@@ -217,6 +229,39 @@ align_start_matrix <- function(control, voc, ref) {
   dimnames(sm) <- list(as.character(seq_along(voc)), as.character(seq_along(ref)))
   control$start_matrix <- sm
   control
+}
+
+# The probability of a correct choice on each test item, given a matrix from
+# choice_matrix(). Both paths apply the model's choice rule: softmax with
+# inverse temperature phi (if any, via choice_matrix()) and choice_args() (the
+# exponent ch_dec, if any).
+score_items <- function(scored, dat, params) {
+  # dat$test defaults to list() (not NULL) when unset -- length() check (not
+  # is.null()) is required so an xslData built without test isn't silently
+  # routed through mafc_test(mat, list()), which returns numeric(0) (and
+  # thus sse = 0, a false "perfect fit") rather than erroring
+  if (length(dat$test) > 0) {
+    # score test trials by label (character), not position: a word's correct
+    # referent is the object with the same label, which is only the same
+    # *position* when the word and object label sets line up
+    do.call(mafc_test, c(list(scored, labelled_test(dat$test)), choice_args(params)))
+  } else {
+    do.call(get_perf, c(list(scored), choice_args(params)))
+  }
+}
+
+# The parameters that set how one simulated learner chooses at test: the
+# model's own, with `phi` taken from the parameter that is the learner's own
+# softmax inverse temperature, if the model names one (softmax_rl()'s beta).
+learner_choice_params <- function(model) {
+  params <- model$params
+  if (!is.null(model$softmax_param)) params[["phi"]] <- params[[model$softmax_param]]
+  params
+}
+
+# Running sum of vectors, or of lists of vectors, starting from NULL.
+add_to <- function(total, x) {
+  if (is.null(total)) x else if (is.list(x)) Map(`+`, total, x) else total + x
 }
 
 labelled_test <- function(test) {

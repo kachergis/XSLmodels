@@ -11,15 +11,23 @@
 #' @param supports_start_matrix Logical: does `model` initialize from
 #'   `control$start_matrix`? `xsl_run()` errors if a start matrix is supplied
 #'   to a model that doesn't, rather than letting it be silently ignored.
+#' @param softmax_param Optional name of the parameter that is a simulated
+#'   learner's own softmax inverse temperature (e.g. `"beta"` for
+#'   [softmax_rl()]). Per-learner scoring (`xslControl(scoring =
+#'   "per_learner")`) then has each learner choose by softmax over its
+#'   associations with that temperature. Unlike a parameter named `phi`, it
+#'   has no effect on the default, summed scoring.
 #'
 #' @return An object of class xslMod
 #' @export
 xslMod <- function(name = character(), description = character(),
                    model, params = numeric(), stochastic = logical(),
-                   supports_start_matrix = FALSE) {
+                   supports_start_matrix = FALSE, softmax_param = NULL) {
+  stopifnot(is.null(softmax_param) || softmax_param %in% names(params))
   new_xslMod(list(name = name, description = description,
                   model = model, params = params, stochastic = stochastic,
-                  supports_start_matrix = supports_start_matrix))
+                  supports_start_matrix = supports_start_matrix,
+                  softmax_param = softmax_param))
 }
 
 #' Constructor for xslMod S3 class

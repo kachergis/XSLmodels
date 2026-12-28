@@ -83,11 +83,15 @@ sapply(c(rho_0 = 0, rho_5 = 5), \(r)
 
 **Sampled attention** (`K`). With a finite `K`, each word attends to `K`
 objects drawn in proportion to familiarity × uncertainty, so the model is
-stochastic. `xsl_run()` averages `xslControl(n_sim = )` simulated learners:
+stochastic. `xsl_run()` runs `xslControl(n_sim = )` simulated learners and
+scores their summed associations or, with `scoring = "per_learner"`, the mean
+of their choice probabilities:
 
 ```{r sampling}
 set.seed(1)
 xsl_run(uncfam_general(X = .2, B = 3, C = .97, K = 1), d, xslControl(n_sim = 50))$sse
+xsl_run(uncfam_general(X = .2, B = 3, C = .97, K = 1), d,
+        xslControl(n_sim = 50, scoring = "per_learner"))$sse
 ```
 
 # A nested comparison

@@ -1,5 +1,13 @@
 # XSLmodels (development version)
 
+## New features
+- Per-learner scoring of stochastic models: `xslControl(scoring = "per_learner")`. Each of the `n_sim` simulated learners answers the test alone, and `xsl_run()`'s prediction is the mean of their choice probabilities, as for a sample of participants. A learner with no strength for any of an item's alternatives guesses uniformly.
+  - The default, `scoring = "summed"`, is unchanged: it applies choice to the learners' summed associations, which weights learners by strength and drops learners who know none of the alternatives. On the filtering conditions (`filt*`), `propose_but_verify()` and `guess_and_test()` then predict perfect accuracy on every item, because only learners whose hypothesis is on display count.
+  - It applies on every scoring path: with and without a `test`, multi-block designs, `ch_dec` and `phi`, and both likelihood objectives, which use the mean choice distribution. `xsl_fit()` and the group and cross-validated fitting functions take it through `control`. Deterministic models give identical results under either setting.
+  - `softmax_rl()`'s learners choose by the softmax rule, with inverse temperature `beta`, that they learn with. Summed scoring uses Luce choice for this model and ignores `beta` at test. Custom models can do the same by naming their inverse temperature in `xslMod()`'s new `softmax_param`.
+  - Learners are scored as they are simulated, so their matrices are never all in memory at once.
+  - `choice_probabilities()` accepts a list of simulated learners' matrices and averages their choice probabilities.
+
 # XSLmodels 0.5.0
 
 This release adds choice-level likelihood fitting, multi-block (learning-trajectory) designs, the `kachergis_priming` trajectories, `uncfam_general()`, which nests the `uncfam()` family, canonical options for `rescorla_wagner()` and `kalman_filter()`, and a softmax choice rule for any model. It also corrects several datasets and models, so **most results differ from 0.4.0**:

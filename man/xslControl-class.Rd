@@ -15,7 +15,8 @@ xslControl(
   keep_traj = FALSE,
   keep_sims = FALSE,
   objective = c("sse", "binomial", "multinomial"),
-  lapse = 0.01
+  lapse = 0.01,
+  scoring = c("summed", "per_learner")
 )
 
 new_xslControl(x = list())
@@ -67,6 +68,27 @@ response is a uniform guess among the item's alternatives rather than the
 model's choice. Keeps the likelihood finite when a model is certain and a
 participant chooses otherwise. Fit it by naming \code{"lapse"} in
 \code{\link[=xsl_fit]{xsl_fit()}}'s \code{free}. Ignored by \code{"sse"}.}
+
+\item{scoring}{How \code{\link[=xsl_run]{xsl_run()}} turns a stochastic model's \code{n_sim} simulated
+learners into a prediction. Deterministic models are unaffected.
+\itemize{
+\item \code{"summed"} (the default): the choice rule is applied once, to the
+learners' summed (for softmax, mean) association matrix. This weights
+learners by their association strengths, and a learner with no strength
+for any of an item's alternatives drops out of the prediction. Where few
+learners know any alternative the prediction can be far too certain:
+\code{\link[=propose_but_verify]{propose_but_verify()}} and \code{\link[=guess_and_test]{guess_and_test()}} predict perfect accuracy
+on \code{xsl_datasets}' filtering conditions.
+\item \code{"per_learner"}: each simulated learner answers the test alone, and the
+prediction is the mean of the learners' choice probabilities, as for a
+sample of participants. A learner with no strength for any alternative
+guesses uniformly. Each learner uses the model's choice rule, and
+\code{\link[=softmax_rl]{softmax_rl()}}'s learners use the softmax rule, with inverse temperature
+\code{beta}, that they learn with (\code{"summed"} scores that model by Luce
+choice). The likelihood objectives use the mean choice probabilities
+too. Learners are scored as they are simulated, so their matrices are
+never all in memory at once.
+}}
 
 \item{x}{List with elements train, test, accuracy, n_subj, label, condition}
 }

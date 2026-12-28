@@ -31,6 +31,12 @@ propose-and-verify logic of \code{\link[=propose_but_verify]{propose_but_verify(
 replaces their threshold-based keep/discard rules with graded value
 learning and an explicit (softmax) exploration/exploitation tradeoff.
 }
+\details{
+By default \code{\link[=xsl_run]{xsl_run()}} scores this model by Luce choice over the
+simulated learners' summed values, which doesn't use \code{beta}. With
+\code{xslControl(scoring = "per_learner")} each learner chooses by the softmax
+policy it learned with, among the test item's alternatives.
+}
 \examples{
 mod <- softmax_rl(alpha = .3, beta = 3)
 xsl_run(mod, get_example_ambiguous_condition())

@@ -90,6 +90,11 @@ softmax_rl_model <- function(params, data, control) {
 #'   its highest-valued guess (0 = uniformly random guessing, large = always
 #'   picks the current best guess)
 #'
+#' @details By default [xsl_run()] scores this model by Luce choice over the
+#'   simulated learners' summed values, which doesn't use `beta`. With
+#'   `xslControl(scoring = "per_learner")` each learner chooses by the softmax
+#'   policy it learned with, among the test item's alternatives.
+#'
 #' @return An object of class xslMod
 #' @export
 #'
@@ -108,6 +113,7 @@ softmax_rl <- function(alpha, beta) {
     model = softmax_rl_model,
     params = list(alpha = alpha, beta = beta),
     stochastic = TRUE,
-    supports_start_matrix = TRUE
+    supports_start_matrix = TRUE,
+    softmax_param = "beta"
   )
 }
