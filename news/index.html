@@ -75,6 +75,18 @@
 </ul></li>
 <li>The descriptions of <code>1olap3tr_contr</code>, <code>temp_cont_1olap2tr_contr</code> and <code>temp_cont_2olap2tr_contr</code> no longer say that they reorder the original 4x4 schedule, with which they share no trial. Their data are unchanged.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/uncfam_sampling.html">uncfam_sampling()</a></code>, and <code><a href="../reference/uncfam_general.html">uncfam_general()</a></code> with finite <code>K</code>, no longer stop with “missing value where TRUE/FALSE needed” when the training data contain only one distinct word, e.g. the first trials of an experiment with one word per trial. They also no longer stop when training contains several words but only one distinct object. <code><a href="../reference/uncfam_sampling.html">uncfam_sampling()</a></code> again gives the results it gave before it became a wrapper around <code><a href="../reference/uncfam_general.html">uncfam_general()</a></code>’s model (a regression in 0.5.0).
+<ul><li>The rest of the family (<code><a href="../reference/uncfam.html">uncfam()</a></code>, <code><a href="../reference/uncfam_gamma.html">uncfam_gamma()</a></code>, <code><a href="../reference/uncfam_elimination.html">uncfam_elimination()</a></code>, <code><a href="../reference/uncfam_attention.html">uncfam_attention()</a></code>) shares the fix: one distinct object no longer stops them, and one distinct word no longer gives a “Recycling array of length 1” warning.</li>
+</ul></li>
+<li>
+<code><a href="../reference/pursuit.html">pursuit()</a></code> and <code><a href="../reference/uncfam_predictive.html">uncfam_predictive()</a></code> gave wrong results, without an error, when the training data contain only one distinct word. <code><a href="../reference/pursuit.html">pursuit()</a></code> always took the first object listed as the word’s first referent, instead of choosing at random among the equally good ones. <code><a href="../reference/uncfam_predictive.html">uncfam_predictive()</a></code> used the word’s uncertainty in place of each object’s, so it learned far too much per trial.</li>
+<li>
+<code><a href="../reference/pursuit.html">pursuit()</a></code>, <code><a href="../reference/propose_but_verify.html">propose_but_verify()</a></code> and <code><a href="../reference/guess_and_test.html">guess_and_test()</a></code> no longer stop when a trial has several words and training contains only one distinct object.</li>
+<li>Results of these models change only for training with one distinct word or one distinct object. Fits to <code>xsl_datasets</code> and <code>kachergis_priming</code> are unchanged.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="xslmodels-050">XSLmodels 0.5.0<a class="anchor" aria-label="anchor" href="#xslmodels-050"></a></h2><p class="text-muted">CRAN release: 2026-11-10</p>

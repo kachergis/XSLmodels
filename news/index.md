@@ -129,6 +129,49 @@
   original 4x4 schedule, with which they share no trial. Their data are
   unchanged.
 
+### Bug fixes
+
+- [`uncfam_sampling()`](https://www.kachergis.com/XSLmodels/reference/uncfam_sampling.md),
+  and
+  [`uncfam_general()`](https://www.kachergis.com/XSLmodels/reference/uncfam_general.md)
+  with finite `K`, no longer stop with “missing value where TRUE/FALSE
+  needed” when the training data contain only one distinct word,
+  e.g. the first trials of an experiment with one word per trial. They
+  also no longer stop when training contains several words but only one
+  distinct object.
+  [`uncfam_sampling()`](https://www.kachergis.com/XSLmodels/reference/uncfam_sampling.md)
+  again gives the results it gave before it became a wrapper around
+  [`uncfam_general()`](https://www.kachergis.com/XSLmodels/reference/uncfam_general.md)’s
+  model (a regression in 0.5.0).
+  - The rest of the family
+    ([`uncfam()`](https://www.kachergis.com/XSLmodels/reference/uncfam.md),
+    [`uncfam_gamma()`](https://www.kachergis.com/XSLmodels/reference/uncfam_gamma.md),
+    [`uncfam_elimination()`](https://www.kachergis.com/XSLmodels/reference/uncfam_elimination.md),
+    [`uncfam_attention()`](https://www.kachergis.com/XSLmodels/reference/uncfam_attention.md))
+    shares the fix: one distinct object no longer stops them, and one
+    distinct word no longer gives a “Recycling array of length 1”
+    warning.
+- [`pursuit()`](https://www.kachergis.com/XSLmodels/reference/pursuit.md)
+  and
+  [`uncfam_predictive()`](https://www.kachergis.com/XSLmodels/reference/uncfam_predictive.md)
+  gave wrong results, without an error, when the training data contain
+  only one distinct word.
+  [`pursuit()`](https://www.kachergis.com/XSLmodels/reference/pursuit.md)
+  always took the first object listed as the word’s first referent,
+  instead of choosing at random among the equally good ones.
+  [`uncfam_predictive()`](https://www.kachergis.com/XSLmodels/reference/uncfam_predictive.md)
+  used the word’s uncertainty in place of each object’s, so it learned
+  far too much per trial.
+- [`pursuit()`](https://www.kachergis.com/XSLmodels/reference/pursuit.md),
+  [`propose_but_verify()`](https://www.kachergis.com/XSLmodels/reference/propose_but_verify.md)
+  and
+  [`guess_and_test()`](https://www.kachergis.com/XSLmodels/reference/guess_and_test.md)
+  no longer stop when a trial has several words and training contains
+  only one distinct object.
+- Results of these models change only for training with one distinct
+  word or one distinct object. Fits to `xsl_datasets` and
+  `kachergis_priming` are unchanged.
+
 ## XSLmodels 0.5.0
 
 CRAN release: 2026-11-10
