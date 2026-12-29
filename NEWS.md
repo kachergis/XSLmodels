@@ -8,6 +8,13 @@
   - Learners are scored as they are simulated, so their matrices are never all in memory at once.
   - `choice_probabilities()` accepts a list of simulated learners' matrices and averages their choice probabilities.
 
+## Dataset changes
+- Three conditions in `xsl_datasets` are corrected. **This changes fits of every model involving conditions 204, 224 and 225.** Their human data (`accuracy`, `response_matrix`, `n_subj`) are unchanged. See `data-raw/fix_204_224_225.R`.
+  - `204` (3x4 +6o) now has a `test` offering objects 1-18 for each word. Models were scored among all 24 objects, including the 6 extra objects that have no word (19-24), but Kachergis & Yu (2013) report an 18AFC test, and none of the 360 human responses is to an extra object.
+  - `224` (3x3): objects 10 and 12 were exchanged between trials 26 and 36, so words 10 and 12 each appeared once without their object. Every trial now shows its words' objects, as in the order file and in the conditions built from the same trials (214 and 218).
+  - `225` (2x2): trial 32 showed object 13 with words 3 and 5. It is now object 3, as in the conditions built from the same trials (212, 213, 216 and 217).
+- The descriptions of `1olap3tr_contr`, `temp_cont_1olap2tr_contr` and `temp_cont_2olap2tr_contr` no longer say that they reorder the original 4x4 schedule, with which they share no trial. Their data are unchanged.
+
 # XSLmodels 0.5.0
 
 This release adds choice-level likelihood fitting, multi-block (learning-trajectory) designs, the `kachergis_priming` trajectories, `uncfam_general()`, which nests the `uncfam()` family, canonical options for `rescorla_wagner()` and `kalman_filter()`, and a softmax choice rule for any model. It also corrects several datasets and models, so **most results differ from 0.4.0**:

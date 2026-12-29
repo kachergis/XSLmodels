@@ -1,6 +1,6 @@
 Cross-situational models on naturalistic corpora
 ================
-2026-10-03
+2026-10-23
 
 - [The corpora](#the-corpora)
 - [Method](#method)
@@ -58,7 +58,7 @@ against the gold lexicon, sweeping the threshold (`get_roc_max()`).
 | propose_but_verify | 0.400 | 0.438 | 0.325 | 0.360 | 0.399 |
 | uncfam_sampling | 0.394 | 0.394 | 0.360 | 0.360 | 0.377 |
 | multi_sampling | 0.394 | 0.394 | 0.352 | 0.352 | 0.373 |
-| rescorla_wagner | 0.312 | 0.389 | 0.290 | 0.343 | 0.366 |
+| rescorla_wagner | 0.333 | 0.400 | 0.278 | 0.331 | 0.366 |
 | pursuit | 0.400 | 0.400 | 0.307 | 0.307 | 0.353 |
 | decay | 0.320 | 0.382 | 0.272 | 0.288 | 0.335 |
 | kalman_filter | 0.303 | 0.382 | 0.211 | 0.275 | 0.328 |

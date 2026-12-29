@@ -2,6 +2,7 @@
 # xsl_datasets, for every condition the package actually has data for. These
 # four fields are all mechanically derivable from an xslData object, so
 # there's no reason to hand-maintain them once a condition is in the package.
+# A condition's row is the one whose `order_filename` is its label.
 #
 # sd_accuracy is deliberately NOT touched here: xsl_datasets/combined_data.rda
 # only store the already-aggregated per-item accuracy (HumanItemAcc), not
@@ -26,42 +27,12 @@ csv_path <- "data-raw/XSL-dataset-fields.csv"
 # round trip rewrite the whole file)
 csv <- read_csv(csv_path, col_types = cols(.default = "c"), progress = FALSE)
 
-# a handful of labels were renamed between when this CSV was written (to
-# catalog candidates for add_external_datasets.R) and the final xsl_datasets
-# slate; see datapage/flatten_xsl_datasets.R for the same map applied the
-# other direction.
-label_aliases <- c(
-  "Koehne2013-aaappp" = "KoehneTrueswellGleitman2013-aaappp",
-  "Koehne2013-apapap" = "KoehneTrueswellGleitman2013-apapap",
-  "Koehne2013-papapa" = "KoehneTrueswellGleitman2013-papapa",
-  "Koehne2013-pppaaa" = "KoehneTrueswellGleitman2013-pppaaa"
-  # "orig_4x4" -> "orig_order4x4" and "301" -> "301_training_R" were tried
-  # and reverted: xsl_datasets has BOTH a numeric-ID "4x4" design (223, n=77)
-  # and an "orig_4x4" one (n=88), with different trial sequences and
-  # accuracy patterns -- not duplicates. The CSV's "orig_order4x4" row's
-  # nsubj (77) matches 223, not orig_4x4, so aliasing it to orig_4x4 was
-  # likely writing data into the wrong row. Needs a human call on which
-  # condition the CSV's citation/description actually describes (and
-  # whether the other one needs its own new row) -- see summary in NEWS.md
-  # or ask the maintainer. Same open question for "301" / "301_training_R"
-  # and the parallel "3x3"/"2x2" pairs (224 vs orig_3x3, 225 vs orig_2x2).
-)
-
 n_updated <- 0
 discrepancies <- list()
 
 for (d in xsl_datasets) {
-  csv_key <- if (d$label %in% csv$order_filename) {
-    d$label
-  } else if (d$label %in% names(label_aliases)) {
-    label_aliases[[d$label]]
-  } else {
-    NA_character_
-  }
-  if (is.na(csv_key)) next  # no CSV row for this condition at all
-
-  row <- which(csv$order_filename == csv_key)
-  if (length(row) != 1) next  # ambiguous (e.g. Medina2013orders has 4 rows, not this kind of match) -- skip
+  row <- which(csv$order_filename == d$label)
+  if (length(row) != 1) next  # no row (or an ambiguous one) for this condition
 
   n_test <- if (is.null(d$test)) 0L else length(d$test$words)
   mean_acc <- if (is.null(d$accuracy) || all(is.na(d$accuracy))) NA_real_ else mean(d$accuracy, na.rm = TRUE)
@@ -86,7 +57,6 @@ if (length(discrepancies) > 0) {
   for (lab in names(discrepancies)) cat(" ", lab, "-", discrepancies[[lab]], "\n")
 }
 all_labels <- sapply(xsl_datasets, function(d) d$label)
-csv_keys <- ifelse(all_labels %in% names(label_aliases), label_aliases[all_labels], all_labels)
-no_csv_row <- all_labels[!csv_keys %in% csv$order_filename]
+no_csv_row <- all_labels[!all_labels %in% csv$order_filename]
 cat("\nxsl_datasets conditions with no matching CSV row (not updated,", length(no_csv_row), "):\n")
 print(no_csv_row)
