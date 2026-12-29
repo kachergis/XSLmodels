@@ -19,7 +19,7 @@ xsl_holdout_datasets
 
 ## Format
 
-An object of class `list` of length 10.
+An object of class `list` of length 11.
 
 ## Details
 

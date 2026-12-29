@@ -20,7 +20,9 @@ predict_referent(
   threshold = NULL,
   rsa_alpha = 3,
   depth = 1,
-  d = NULL
+  d = NULL,
+  rule = c("luce", "remember_guess"),
+  mu = 0
 )
 ```
 
@@ -76,6 +78,17 @@ predict_referent(
   passes a model's `ch_dec` parameter here, so that
   [`bayesian_decay()`](https://www.kachergis.com/XSLmodels/reference/bayesian_decay.md)
   scores test trials with the same decision rule it uses elsewhere.
+
+- rule:
+
+  The literal listener's choice rule: `"luce"` (Bayes' rule on the
+  word's row, the default), or `"remember_guess"` (see
+  [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md)).
+  Not available with `pragmatic = TRUE`.
+
+- mu:
+
+  Mutual-exclusivity strength for `rule = "remember_guess"`.
 
 ## Value
 

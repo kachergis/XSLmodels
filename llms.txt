@@ -90,6 +90,14 @@ Cross-situational word learning models
 - [`fgt2009_rsa()`](https://www.kachergis.com/XSLmodels/reference/fgt2009_rsa.md)
   : Frank, Goodman & Tenenbaum word-learning model with pragmatic (RSA)
   reasoning
+- [`yf2015()`](https://www.kachergis.com/XSLmodels/reference/yf2015.md)
+  : Yurovsky & Frank (2015) Integrated model, trial by trial
+- [`yf2015_paradigm()`](https://www.kachergis.com/XSLmodels/reference/yf2015_paradigm.md)
+  : The trial-level model on Yurovsky & Frank's (2015) paradigm
+- [`yf2015_predict()`](https://www.kachergis.com/XSLmodels/reference/yf2015_predict.md)
+  : Predictions of Yurovsky & Frank's (2015) models
+- [`yf2015_fit()`](https://www.kachergis.com/XSLmodels/reference/yf2015_fit.md)
+  : Fit Yurovsky & Frank's (2015) models by maximum likelihood
 - [`minerva2()`](https://www.kachergis.com/XSLmodels/reference/minerva2.md)
   : MINERVA2 episodic memory model
 - [`todam()`](https://www.kachergis.com/XSLmodels/reference/todam.md) :
@@ -139,6 +147,8 @@ Cross-situational word learning models
   children
 - [`koehne2013`](https://www.kachergis.com/XSLmodels/reference/koehne2013.md)
   : Koehne, Trueswell, & Gleitman (2013) multiple-meaning word learning
+- [`yurovsky_frank2015`](https://www.kachergis.com/XSLmodels/reference/yurovsky_frank2015.md)
+  : Yurovsky & Frank (2015) multiple-referent tracking experiments
 - [`xsl_holdout_datasets`](https://www.kachergis.com/XSLmodels/reference/xsl_holdout_datasets.md)
   : Registry of datasets held out from xsl_datasets
 - [`rollins_corpus`](https://www.kachergis.com/XSLmodels/reference/rollins_corpus.md)
@@ -176,6 +186,8 @@ Cross-situational word learning models
   knowledge matrix
 - [`softmax_weights()`](https://www.kachergis.com/XSLmodels/reference/softmax_weights.md)
   : Softmax choice weights
+- [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md)
+  : Remember-or-guess choice rule
 - [`mafc_test()`](https://www.kachergis.com/XSLmodels/reference/mafc_test.md)
   : Evaluate m-alternative forced choice test
 - [`predict_referent()`](https://www.kachergis.com/XSLmodels/reference/predict_referent.md)

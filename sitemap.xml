@@ -50,6 +50,7 @@
 <url><loc>https://www.kachergis.com/XSLmodels/reference/propose_but_verify.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/pursuit.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/rem.html</loc></url>
+<url><loc>https://www.kachergis.com/XSLmodels/reference/remember_guess.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/rescorla_wagner.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/rollins_corpus.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/rsa_listener.html</loc></url>
@@ -79,5 +80,10 @@
 <url><loc>https://www.kachergis.com/XSLmodels/reference/xsl_fit.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/xsl_holdout_datasets.html</loc></url>
 <url><loc>https://www.kachergis.com/XSLmodels/reference/xsl_run.html</loc></url>
+<url><loc>https://www.kachergis.com/XSLmodels/reference/yf2015.html</loc></url>
+<url><loc>https://www.kachergis.com/XSLmodels/reference/yf2015_fit.html</loc></url>
+<url><loc>https://www.kachergis.com/XSLmodels/reference/yf2015_paradigm.html</loc></url>
+<url><loc>https://www.kachergis.com/XSLmodels/reference/yf2015_predict.html</loc></url>
+<url><loc>https://www.kachergis.com/XSLmodels/reference/yurovsky_frank2015.html</loc></url>
 </urlset>
 

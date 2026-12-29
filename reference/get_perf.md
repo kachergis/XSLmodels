@@ -8,7 +8,7 @@ knowledge matrix, providing a measure of model performance per item.
 ## Usage
 
 ``` r
-get_perf(m, d = NULL)
+get_perf(m, d = NULL, rule = c("luce", "remember_guess"), mu = 0)
 ```
 
 ## Arguments
@@ -23,6 +23,20 @@ get_perf(m, d = NULL)
 - d:
 
   Exponent for exponentiated choice rule
+
+- rule:
+
+  The choice rule: `"luce"` (the default), or `"remember_guess"`, under
+  which a learner recalls a word's referent from memory or else guesses
+  (see
+  [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md)).
+
+- mu:
+
+  Mutual-exclusivity strength for `rule = "remember_guess"`: guesses
+  avoid objects associated with other words (see
+  [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md)).
+  0, the default, guesses uniformly.
 
 ## Value
 

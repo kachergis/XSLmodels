@@ -2,6 +2,75 @@
 
 ## XSLmodels (development version)
 
+### New features
+
+- New dataset `yurovsky_frank2015`: trial-level data from the three
+  experiments of Yurovsky & Frank (2015, *Cognition*), in which adults
+  guess a novel word’s referent among 2-8 objects and are tested 1-8
+  trials later with the object they chose (Same), one they did not
+  choose (Switch), or one they did not choose with a new word (New
+  Label). Experiments 1 and 2 have 1999 participants; Experiment 3 (the
+  paper’s Appendix) has 465. Which object is tested depends on each
+  participant’s own guess, so the data are tibbles rather than
+  `xslData`, registered in `xsl_holdout_datasets` as not scorable by
+  [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md).
+  See `data-raw/add_yurovsky_frank2015.R`.
+- New
+  [`yf2015_predict()`](https://www.kachergis.com/XSLmodels/reference/yf2015_predict.md)
+  and
+  [`yf2015_fit()`](https://www.kachergis.com/XSLmodels/reference/yf2015_fit.md):
+  the paper’s Integrated model of attention and memory in
+  cross-situational learning, and its two special cases, statistical
+  accumulation and single-referent tracking.
+  [`yf2015_fit()`](https://www.kachergis.com/XSLmodels/reference/yf2015_fit.md)
+  fits them by maximum likelihood, by default to Experiment 1, and
+  scores the predictions for every condition, as in the paper’s Table 3.
+- New
+  [`yf2015()`](https://www.kachergis.com/XSLmodels/reference/yf2015.md):
+  a trial-by-trial version of the paper’s Integrated model that runs on
+  any `xslData`. Each time a word is heard it picks a hypothesized
+  referent and lays down memory traces with every object present,
+  weighted by attention `sigma` to the hypothesis. Traces decay as a
+  power function of time (`lambda`), and strength `gamma` scales them.
+  With `sampling = FALSE` it encodes its expected traces, which is
+  deterministic and fast enough for fitting. An optional
+  mutual-exclusivity strength `mu` makes guesses avoid objects already
+  associated with other words.
+  - New
+    [`yf2015_paradigm()`](https://www.kachergis.com/XSLmodels/reference/yf2015_paradigm.md)
+    runs it through the paper’s experiments. With `mu = 0` it reproduces
+    [`yf2015_predict()`](https://www.kachergis.com/XSLmodels/reference/yf2015_predict.md)’s
+    Same and Switch predictions exactly. With `mu > 0` it also predicts
+    below-chance New Label choices and Experiment 3’s competitor
+    effects, which the paper’s model does not cover.
+  - Two new registry entries fit it in mean-field mode: `yf2015`, with
+    `mu` fixed at 0, and `yf2015_me`, with `mu` free.
+- A remember-or-guess choice rule for any model: new
+  [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md).
+  A learner recalls a referent with probability equal to its association
+  strength, and otherwise guesses among the alternatives. Unlike Luce
+  choice and softmax, it depends on the number of alternatives.
+  [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
+  uses it for a model whose parameters include
+  `choice_rule = "remember_guess"` (and optionally `mu`), and
+  [`get_perf()`](https://www.kachergis.com/XSLmodels/reference/get_perf.md),
+  [`predict_referent()`](https://www.kachergis.com/XSLmodels/reference/predict_referent.md),
+  [`mafc_test()`](https://www.kachergis.com/XSLmodels/reference/mafc_test.md)
+  and
+  [`choice_probabilities()`](https://www.kachergis.com/XSLmodels/reference/choice_probabilities.md)
+  gain `rule` and `mu` arguments. Luce choice remains the default, so
+  other models are unchanged.
+- `data-raw/YurovskyFrank2015/PROVENANCE.md` reports a reproduction of
+  the paper’s analyses. The statistics and Table 3 reproduce, but the
+  original model-fitting code passed Stan the conditions transposed
+  (each condition’s data was scored as the condition with its number of
+  referents and interval swapped). Fit to correctly labelled data, the
+  models’ r² values and ranking barely change, but the parameter
+  estimates and likelihoods do: the integrated model has sigma = .57,
+  lambda = .17, gamma = 1.62 (the transposed fit gives .60, .18, 1.50).
+  [`yf2015_fit()`](https://www.kachergis.com/XSLmodels/reference/yf2015_fit.md)
+  fits the correctly labelled data.
+
 ### Dataset changes
 
 - Three conditions in `xsl_datasets` are corrected. **This changes fits

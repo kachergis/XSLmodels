@@ -264,10 +264,11 @@ models
 #> [19] "rescorla_wagner"                "tilles"                        
 #> [21] "bayesian_decay"                 "kalman_filter"                 
 #> [23] "rescorla_wagner_softmax"        "rescorla_wagner_discriminative"
-#> [25] "kalman_filter_full"             "softmax_rl"                    
-#> [27] "fgt2009"                        "fgt2009_rsa"                   
-#> [29] "minerva2"                       "todam"                         
-#> [31] "rem"
+#> [25] "kalman_filter_full"             "yf2015"                        
+#> [27] "yf2015_me"                      "softmax_rl"                    
+#> [29] "fgt2009"                        "fgt2009_rsa"                   
+#> [31] "minerva2"                       "todam"                         
+#> [33] "rem"
 
 # See what datasets are available
 datasets <- show_datasets()

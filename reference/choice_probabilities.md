@@ -13,7 +13,16 @@ shows which wrong objects a model expects learners to choose.
 ## Usage
 
 ``` r
-choice_probabilities(m, data, d = NULL, lapse = 0, block = NULL, phi = NULL)
+choice_probabilities(
+  m,
+  data,
+  d = NULL,
+  lapse = 0,
+  block = NULL,
+  phi = NULL,
+  rule = c("luce", "remember_guess"),
+  mu = 0
+)
 ```
 
 ## Arguments
@@ -50,6 +59,14 @@ choice_probabilities(m, data, d = NULL, lapse = 0, block = NULL, phi = NULL)
   For a stochastic model, pass the mean matrix, `matrix / n_sim`, as
   [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
   scores it.
+
+- rule, mu:
+
+  The choice rule and its mutual-exclusivity strength (a model's
+  `choice_rule` and `mu`; see
+  [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md)).
+  For a stochastic model with `rule = "remember_guess"`, pass the mean
+  matrix.
 
 ## Value
 
