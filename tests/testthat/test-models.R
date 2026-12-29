@@ -648,3 +648,62 @@ test_that("tilles() runs on a single training trial (eq 1 only)", {
   expect_equal(unname(fit$perf), c(1 / 3, 1 / 3))
   expect_no_error(xsl_run(mod, d))
 })
+
+# A one-row (one distinct word) or one-column (one distinct object)
+# association matrix must not collapse to a vector inside a model. Learning
+# from the same trials must not depend on whether another word or object
+# appears later, so the trajectory is compared with that of a run with one
+# more trial, which introduces a second word or object. Models that depend on
+# vocabulary size by design (e.g. bayesian_decay() normalizes over words, and
+# softmax_rl() samples from all objects) are left out.
+test_that("training with one distinct word or object matches training before a second appears", {
+  models <- c("baseline", "decay", "uncfam", "uncfam_novelty", "uncfam_uncertainty_only",
+              "uncfam_strength", "uncfam_gamma", "uncfam_general", "uncfam_elimination",
+              "uncfam_attention", "uncfam_predictive", "uncfam_sampling", "multi_sampling",
+              "propose_but_verify", "pursuit", "guess_and_test", "fazly",
+              "rescorla_wagner", "kalman_filter", "yf2015")
+  cases <- list(
+    one_word = list(train = list(words = list(1, 1), objects = list(1:4, 2:5)),
+                    extra = list(words = list(2), objects = list(1))),
+    one_object = list(train = list(words = list(c(1, 2), 1, c(1, 2)), objects = list(1, 1, 1)),
+                      extra = list(words = list(1), objects = list(2)))
+  )
+  for (name in models) {
+    mod <- xsl_model_registry()[[name]]$constructor()
+    for (case in names(cases)) {
+      train <- cases[[case]]$train
+      n <- length(train$words)
+      traj <- function(data) {
+        set.seed(3)
+        mod$model(mod$params, data, xslControl(keep_traj = TRUE))$traj[[n]]
+      }
+      alone <- traj(train)
+      # get_perf() warns that the second case's vocabulary sizes differ
+      with_second <- suppressWarnings(traj(Map(c, train, cases[[case]]$extra)))
+      expect_equal(unname(alone),
+                   unname(with_second[seq_len(nrow(alone)), seq_len(ncol(alone)), drop = FALSE]),
+                   info = paste(name, case))
+    }
+  }
+})
+
+test_that("pursuit() picks a lone word's first referent at random", {
+  mod <- pursuit(gamma = .3, threshold = .1, lambda = .01)
+  train <- list(words = list(1), objects = list(1:5))
+  set.seed(1)
+  first <- replicate(100, which.max(mod$model(mod$params, train, xslControl())$matrix[1, ]))
+  expect_setequal(first, 1:5)
+})
+
+test_that("uncfam_predictive() weighs a lone word's objects by their own uncertainty", {
+  X <- .16
+  B <- 2
+  C <- .9
+  mod <- uncfam_predictive(X = X, B = B, C = C)
+  fit <- mod$model(mod$params, list(words = list(1), objects = list(1:5)), xslControl())
+  # Each pair starts at .01 and decays to .01 * C. Each object is associated
+  # with one word, so its entropy is 0 (weight 1); the word is spread evenly
+  # over 5 objects, so its entropy is log2(5).
+  a <- .01 * C
+  expect_equal(unname(fit$matrix), matrix(a + X * a * (1 - 5 * a) * exp(B * log2(5)), 1, 5))
+})

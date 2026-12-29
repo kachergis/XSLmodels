@@ -60,8 +60,10 @@ uncfam_general_model <- function(params, data, control) {
 
       # uncertainty of each word and object on the trial
       if (uncertainty == "entropy") {
-        term_w <- if (length(tr_w) > 1) apply(m[tr_w, ], 1, shannon_entropy) else shannon_entropy(m[tr_w, ])
-        term_o <- apply(as.matrix(m[, tr_o]), 2, shannon_entropy)
+        # drop = FALSE: with only one word (or object) in training, m[, tr_o]
+        # (or m[tr_w, ]) would otherwise collapse to a vector
+        term_w <- apply(m[tr_w, , drop = FALSE], 1, shannon_entropy)
+        term_o <- apply(m[, tr_o, drop = FALSE], 2, shannon_entropy)
       } else { # novelty
         freq_w[tr_w] <- freq_w[tr_w] + 1
         freq_o[tr_o] <- freq_o[tr_o] + 1
