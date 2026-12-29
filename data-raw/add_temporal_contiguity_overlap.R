@@ -28,6 +28,16 @@
 # literal match). They may never have been run with real participants, or
 # their data lives outside this repo -- flagged rather than guessed.
 #
+# Relation to the paper: unlike "1_max_temp_spat_cont_orig" and
+# "4_no_spat_orig_max_tc", none of these 6 orders is a reordering of the
+# original 4x4 schedule (the 3 added here share no trial with it). The paper's
+# Experiment 2 used newly constructed trials, and its description fits the 3
+# non-"_contr" order files: 9 pairs repeated on 2 consecutive trials
+# (1olap2tr), 9 on 3 (1olap3tr), and all 18 repeated two at a time (2olap2tr).
+# In each "_contr" order only 6 pairs repeat (on 2, 3 and 2 consecutive trials,
+# respectively), so the "_contr" data (31 participants) may not be the data
+# reported there.
+#
 # Run from the package root: Rscript data-raw/add_temporal_contiguity_overlap.R
 
 devtools::load_all(quiet = TRUE)
@@ -36,9 +46,10 @@ citation_desc <- paste(
   "Kachergis, G., Yu, C., & Shiffrin, R. M. (2009). Temporal contiguity in",
   "cross-situational statistical learning. Proceedings of the 31st Annual",
   "Meeting of the Cognitive Science Society. 4 words and 4 objects per",
-  "training trial (symmetric design), 27 trials, 18-word vocabulary -- a",
-  "reordering of the original 4x4 schedule manipulating how many trials",
-  "separate a pair's repeated co-occurrences (temporal contiguity)."
+  "training trial (symmetric design), 27 trials, 18-word vocabulary, each pair",
+  "occurring 6 times; some pairs repeat on consecutive trials (temporal",
+  "contiguity). The trials are not those of the original 4x4 schedule",
+  "(condition 223)."
 )
 
 build_condition <- function(label, condition_desc, order_file, x13_cond) {
