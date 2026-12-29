@@ -195,3 +195,41 @@ test_that("every human test response is to one of the item's listed alternatives
     }
   }
 })
+
+test_that("condition 204 is tested among the 18 objects that have a word", {
+  # its 6 extra objects (19-24) were not offered: Kachergis & Yu (2013) report
+  # 18AFC, and no response is to them (see data-raw/fix_204_224_225.R)
+  d <- Filter(\(d) d$label == "204", xsl_datasets)[[1]]
+  expect_setequal(unlist(d$train$objects), 1:24)
+  expect_equal(unlist(d$test$words), 1:18)
+  for (o in d$test$objects) expect_equal(o, 1:18)
+  expect_equal(sum(d$response_matrix[, as.character(19:24)]), 0)
+  # a model's associations with the extra objects don't count against it
+  fit <- xsl_run(baseline(), d)$fits[[1]]
+  m <- fit$matrix[1:18, 1:18]
+  expect_equal(unname(fit$perf), unname(diag(m) / rowSums(m)))
+})
+
+test_that("symmetric conditions pair every word with its object on every trial", {
+  # regression test: 224 (trials 26 and 36) and 225 (trial 32) had objects
+  # that didn't match the trial's words (see data-raw/fix_204_224_225.R)
+  # 206 and 207 show unpaired words and objects by design
+  key <- \(x) vapply(x, \(v) paste(sort(as.numeric(unlist(v))), collapse = ","), "")
+  symmetric <- Filter(\(d) !d$label %in% c("206", "207") &&
+                        all(lengths(d$train$words) == lengths(d$train$objects)), xsl_datasets)
+  expect_true(all(c("223", "224", "225") %in% vapply(symmetric, `[[`, "", "label")))
+  for (d in symmetric) expect_equal(key(d$train$objects), key(d$train$words), info = d$label)
+  for (d in Filter(\(d) d$label %in% c("224", "225"), symmetric)) {
+    expect_true(all(table(unlist(d$train$objects)) == 6), info = d$label)
+  }
+})
+
+test_that("the overlap conditions aren't described as reordering the original 4x4 trials", {
+  key <- \(x) vapply(x, \(v) paste(sort(as.numeric(unlist(v))), collapse = ","), "")
+  by_label <- setNames(xsl_datasets, vapply(xsl_datasets, `[[`, "", "label"))
+  for (lab in c("1olap3tr_contr", "temp_cont_1olap2tr_contr", "temp_cont_2olap2tr_contr")) {
+    d <- by_label[[lab]]
+    expect_false(any(key(d$train$words) %in% key(by_label[["223"]]$train$words)), info = lab)
+    expect_false(grepl("reordering", d$description), info = lab)
+  }
+})
