@@ -707,3 +707,49 @@ test_that("uncfam_predictive() weighs a lone word's objects by their own uncerta
   a <- .01 * C
   expect_equal(unname(fit$matrix), matrix(a + X * a * (1 - 5 * a) * exp(B * log2(5)), 1, 5))
 })
+
+test_that("propose_but_verify() keeps one hypothesis per word on one-word trials", {
+  # regression: on a one-word trial, the check for a word without a hypothesis
+  # was true whenever any object had zero strength, so the learner proposed
+  # again after confirming its hypothesis and came to hold several.
+  train <- list(words = as.list(rep(1:3, 6)),
+                objects = rep(list(1:4, 2:5, c(1, 3, 5, 6)), 6))
+  mod <- propose_but_verify(alpha = .6, alpha_increase = .2)
+  set.seed(1)
+  for (i in 1:50) {
+    traj <- mod$model(mod$params, train, xslControl(reps = 2, keep_traj = TRUE))$traj
+    n_hyps <- sapply(traj, \(m) rowSums(m > 0))
+    expect_lte(max(n_hyps), 1)
+  }
+})
+
+test_that("propose_but_verify() keeps and strengthens a confirmed hypothesis on one-word trials", {
+  # alpha = 1: the learner never forgets, and every trial confirms its guess
+  train <- list(words = as.list(rep(1, 4)), objects = rep(list(1:5), 4))
+  mod <- propose_but_verify(alpha = 1, alpha_increase = .1)
+  set.seed(1)
+  for (i in 1:20) {
+    traj <- mod$model(mod$params, train, xslControl(keep_traj = TRUE))$traj
+    first <- which(traj[[1]] > 0)
+    expect_length(first, 1)
+    for (t in 2:4) {
+      expect_equal(which(traj[[t]] > 0), first)
+      expect_equal(traj[[t]][first], 1 + .1 * (t - 1))
+    }
+  }
+
+  # a hypothesis from the start matrix can be confirmed on the first trial
+  start <- matrix(c(0, 1, 0), 1)
+  fit <- mod$model(mod$params, list(words = list(1), objects = list(1:3)),
+                   xslControl(start_matrix = start))
+  expect_equal(unname(fit$matrix), matrix(c(0, 1.1, 0), 1))
+
+  # after another word's new hypothesis, a confirmed one is still left alone
+  start <- rbind(c(0, 1, 0), 0)
+  for (i in 1:20) {
+    m <- mod$model(mod$params, list(words = list(2, 1), objects = list(1:3, 1:3)),
+                   xslControl(start_matrix = start))$matrix
+    expect_equal(unname(m[1, ]), c(0, 1.1, 0))
+    expect_equal(sum(m[2, ]), 1)
+  }
+})

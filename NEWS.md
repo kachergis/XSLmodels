@@ -27,7 +27,8 @@
   - The rest of the family (`uncfam()`, `uncfam_gamma()`, `uncfam_elimination()`, `uncfam_attention()`) shares the fix: one distinct object no longer stops them, and one distinct word no longer gives a "Recycling array of length 1" warning.
 - `pursuit()` and `uncfam_predictive()` gave wrong results, without an error, when the training data contain only one distinct word. `pursuit()` always took the first object listed as the word's first referent, instead of choosing at random among the equally good ones. `uncfam_predictive()` used the word's uncertainty in place of each object's, so it learned far too much per trial.
 - `pursuit()`, `propose_but_verify()` and `guess_and_test()` no longer stop when a trial has several words and training contains only one distinct object.
-- Results of these models change only for training with one distinct word or one distinct object. Fits to `xsl_datasets` and `kachergis_priming` are unchanged.
+- These three fixes change results only for training with one distinct word or one distinct object. Fits to `xsl_datasets` and `kachergis_priming` are unchanged.
+- `propose_but_verify()` proposed a new random referent on one-word trials even when it had just confirmed its hypothesis, so a learner could hold several hypotheses for a word. It now keeps and strengthens a confirmed hypothesis, as it already did on trials with several words, and holds at most one per word. **This changes `propose_but_verify()`'s fits to `xsl_datasets`**, through its four conditions with one word per trial (`211`, `215`, `221` and `222`); its predictions for the other 43 are unchanged. Its results also change for other training with one-word trials, including `koehne2013`, `rollins_corpus` and `fm_corpus`. Earlier fits of this model should be rerun.
 
 # XSLmodels 0.5.0
 
