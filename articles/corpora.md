@@ -313,7 +313,7 @@ heuristic `round(7 * sqrt(n / 600))`.
 | guess_and_test     |   0.396 | 0.304 |
 | baseline           |   0.377 | 0.268 |
 | minerva2           |   0.359 | 0.267 |
-| rescorla_wagner    |   0.312 | 0.290 |
+| rescorla_wagner    |   0.333 | 0.278 |
 | decay              |   0.320 | 0.272 |
 | kalman_filter      |   0.303 | 0.211 |
 | uncfam_predictive  |   0.235 | 0.185 |
@@ -403,7 +403,7 @@ simulations per DEoptim evaluation over 4763 utterances is impractical.
 | guess_and_test     |           0.372 |          0.440 |      0.292 |     0.368 |
 | uncfam_elimination |           0.377 |          0.404 |      0.360 |     0.400 |
 | propose_but_verify |           0.400 |          0.438 |      0.325 |     0.360 |
-| rescorla_wagner    |           0.312 |          0.389 |      0.290 |     0.343 |
+| rescorla_wagner    |           0.333 |          0.400 |      0.278 |     0.331 |
 | decay              |           0.320 |          0.382 |      0.272 |     0.288 |
 | kalman_filter      |           0.303 |          0.382 |      0.211 |     0.275 |
 | uncfam_predictive  |           0.235 |          0.333 |      0.185 |     0.233 |
