@@ -29,7 +29,13 @@ choice_probabilities(
 
 - m:
 
-  A word-by-object matrix, e.g. `xsl_run(mod, data)$fits[[1]]$matrix`.
+  A word-by-object matrix, e.g. `xsl_run(mod, data)$fits[[1]]$matrix`,
+  or a list of them, one per simulated learner, whose choice
+  probabilities are averaged. The list form is what
+  [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
+  scores with `xslControl(scoring = "per_learner")`; get the learners'
+  matrices by also setting `keep_sims = TRUE`:
+  `lapply(fit$sims, \(s) s$matrix)`.
 
 - data:
 
@@ -58,7 +64,9 @@ choice_probabilities(
   [`softmax_weights()`](https://www.kachergis.com/XSLmodels/reference/softmax_weights.md)).
   For a stochastic model, pass the mean matrix, `matrix / n_sim`, as
   [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
-  scores it.
+  scores it by default. For
+  [`softmax_rl()`](https://www.kachergis.com/XSLmodels/reference/softmax_rl.md)'s
+  individual learners, `phi` is the model's `beta`.
 
 - rule, mu:
 
@@ -66,7 +74,7 @@ choice_probabilities(
   `choice_rule` and `mu`; see
   [`remember_guess()`](https://www.kachergis.com/XSLmodels/reference/remember_guess.md)).
   For a stochastic model with `rule = "remember_guess"`, pass the mean
-  matrix.
+  matrix, or the learners' matrices under per-learner scoring.
 
 ## Value
 

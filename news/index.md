@@ -4,6 +4,41 @@
 
 ### New features
 
+- Per-learner scoring of stochastic models:
+  `xslControl(scoring = "per_learner")`. Each of the `n_sim` simulated
+  learners answers the test alone, and
+  [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)’s
+  prediction is the mean of their choice probabilities, as for a sample
+  of participants. A learner with no strength for any of an item’s
+  alternatives guesses uniformly.
+  - The default, `scoring = "summed"`, is unchanged: it applies choice
+    to the learners’ summed associations, which weights learners by
+    strength and drops learners who know none of the alternatives. On
+    the filtering conditions (`filt*`),
+    [`propose_but_verify()`](https://www.kachergis.com/XSLmodels/reference/propose_but_verify.md)
+    and
+    [`guess_and_test()`](https://www.kachergis.com/XSLmodels/reference/guess_and_test.md)
+    then predict perfect accuracy on every item, because only learners
+    whose hypothesis is on display count.
+  - It applies on every scoring path: with and without a `test`,
+    multi-block designs, `ch_dec` and `phi`, and both likelihood
+    objectives, which use the mean choice distribution.
+    [`xsl_fit()`](https://www.kachergis.com/XSLmodels/reference/xsl_fit.md)
+    and the group and cross-validated fitting functions take it through
+    `control`. Deterministic models give identical results under either
+    setting.
+  - [`softmax_rl()`](https://www.kachergis.com/XSLmodels/reference/softmax_rl.md)’s
+    learners choose by the softmax rule, with inverse temperature
+    `beta`, that they learn with. Summed scoring uses Luce choice for
+    this model and ignores `beta` at test. Custom models can do the same
+    by naming their inverse temperature in
+    [`xslMod()`](https://www.kachergis.com/XSLmodels/reference/xslMod-class.md)’s
+    new `softmax_param`.
+  - Learners are scored as they are simulated, so their matrices are
+    never all in memory at once.
+  - [`choice_probabilities()`](https://www.kachergis.com/XSLmodels/reference/choice_probabilities.md)
+    accepts a list of simulated learners’ matrices and averages their
+    choice probabilities.
 - New dataset `yurovsky_frank2015`: trial-level data from the three
   experiments of Yurovsky & Frank (2015, *Cognition*), in which adults
   guess a novel word’s referent among 2-8 objects and are tested 1-8

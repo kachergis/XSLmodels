@@ -37,6 +37,15 @@ softmax_rl(alpha, beta)
 
 An object of class xslMod
 
+## Details
+
+By default
+[`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
+scores this model by Luce choice over the simulated learners' summed
+values, which doesn't use `beta`. With
+`xslControl(scoring = "per_learner")` each learner chooses by the
+softmax policy it learned with, among the test item's alternatives.
+
 ## Examples
 
 ``` r

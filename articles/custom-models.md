@@ -79,8 +79,11 @@ A constructor wraps the function and its parameter values in an
 `xslMod`. Set `stochastic = TRUE` if the model draws random numbers, so
 that
 [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
-averages `control$n_sim` simulations, and `supports_start_matrix = TRUE`
-only if the function really uses `control$start_matrix` (otherwise
+runs `control$n_sim` simulated learners (see `scoring` in
+[`?xslControl`](https://www.kachergis.com/XSLmodels/reference/xslControl-class.md)
+for how it combines them into a prediction), and
+`supports_start_matrix = TRUE` only if the function really uses
+`control$start_matrix` (otherwise
 [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
 stops rather than silently ignoring one).
 

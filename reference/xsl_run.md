@@ -42,6 +42,14 @@ separate run, so for a stochastic model the blocks' predictions come
 from independent simulated learners: right on average, but not one
 learner's trajectory.
 
+How a stochastic model's `n_sim` simulated learners are combined into a
+prediction depends on `control`'s `scoring` (see
+[`xslControl()`](https://www.kachergis.com/XSLmodels/reference/xslControl-class.md)):
+by default choice is applied to their summed matrix, and with
+`xslControl(scoring = "per_learner")` each learner answers the test
+alone and `perf` is their mean choice probability. `matrix` is the
+summed matrix either way.
+
 With a likelihood objective (`xslControl(objective = "binomial")` or
 `"multinomial"`), each fit also has `loglik`, the log-likelihood of that
 condition's human test responses, and the result has `loglik` (summed

@@ -61,7 +61,8 @@ Constructor for xslMod S3 class"></head><body>
 <span>  <span class="va">model</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  stochastic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  supports_start_matrix <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  supports_start_matrix <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  softmax_param <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">new_xslMod</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -99,6 +100,14 @@ Constructor for xslMod S3 class"></head><body>
 <dd><p>Logical: does <code>model</code> initialize from
 <code>control$start_matrix</code>? <code><a href="xsl_run.html">xsl_run()</a></code> errors if a start matrix is supplied
 to a model that doesn't, rather than letting it be silently ignored.</p></dd>
+
+
+<dt id="arg-softmax-param">softmax_param<a class="anchor" aria-label="anchor" href="#arg-softmax-param"></a></dt>
+<dd><p>Optional name of the parameter that is a simulated
+learner's own softmax inverse temperature (e.g. <code>"beta"</code> for
+<code><a href="softmax_rl.html">softmax_rl()</a></code>). Per-learner scoring (<code>xslControl(scoring = "per_learner")</code>) then has each learner choose by softmax over its
+associations with that temperature. Unlike a parameter named <code>phi</code>, it
+has no effect on the default, summed scoring.</p></dd>
 
 </dl></div>
     <div class="section level2">

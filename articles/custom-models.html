@@ -146,11 +146,12 @@ spreads the weight evenly, which amounts to counting co-occurrences.</p>
 </h3>
 <p>A constructor wraps the function and its parameter values in an
 <code>xslMod</code>. Set <code>stochastic = TRUE</code> if the model
-draws random numbers, so that <code><a href="../reference/xsl_run.html">xsl_run()</a></code> averages
-<code>control$n_sim</code> simulations, and
-<code>supports_start_matrix = TRUE</code> only if the function really
-uses <code>control$start_matrix</code> (otherwise <code><a href="../reference/xsl_run.html">xsl_run()</a></code>
-stops rather than silently ignoring one).</p>
+draws random numbers, so that <code><a href="../reference/xsl_run.html">xsl_run()</a></code> runs
+<code>control$n_sim</code> simulated learners (see <code>scoring</code>
+in <code><a href="../reference/xslControl-class.html">?xslControl</a></code> for how it combines them into a prediction),
+and <code>supports_start_matrix = TRUE</code> only if the function
+really uses <code>control$start_matrix</code> (otherwise
+<code><a href="../reference/xsl_run.html">xsl_run()</a></code> stops rather than silently ignoring one).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rich_get_richer</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">C</span>, <span class="va">eps</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/xslMod-class.html">xslMod</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"rich_get_richer"</span>,</span>

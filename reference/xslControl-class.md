@@ -15,7 +15,8 @@ xslControl(
   keep_traj = FALSE,
   keep_sims = FALSE,
   objective = c("sse", "binomial", "multinomial"),
-  lapse = 0.01
+  lapse = 0.01,
+  scoring = c("summed", "per_learner")
 )
 
 new_xslControl(x = list())
@@ -95,6 +96,36 @@ new_xslControl(x = list())
   participant chooses otherwise. Fit it by naming `"lapse"` in
   [`xsl_fit()`](https://www.kachergis.com/XSLmodels/reference/xsl_fit.md)'s
   `free`. Ignored by `"sse"`.
+
+- scoring:
+
+  How
+  [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
+  turns a stochastic model's `n_sim` simulated learners into a
+  prediction. Deterministic models are unaffected.
+
+  - `"summed"` (the default): the choice rule is applied once, to the
+    learners' summed (for softmax, mean) association matrix. This
+    weights learners by their association strengths, and a learner with
+    no strength for any of an item's alternatives drops out of the
+    prediction. Where few learners know any alternative the prediction
+    can be far too certain:
+    [`propose_but_verify()`](https://www.kachergis.com/XSLmodels/reference/propose_but_verify.md)
+    and
+    [`guess_and_test()`](https://www.kachergis.com/XSLmodels/reference/guess_and_test.md)
+    predict perfect accuracy on `xsl_datasets`' filtering conditions.
+
+  - `"per_learner"`: each simulated learner answers the test alone, and
+    the prediction is the mean of the learners' choice probabilities, as
+    for a sample of participants. A learner with no strength for any
+    alternative guesses uniformly. Each learner uses the model's choice
+    rule, and
+    [`softmax_rl()`](https://www.kachergis.com/XSLmodels/reference/softmax_rl.md)'s
+    learners use the softmax rule, with inverse temperature `beta`, that
+    they learn with (`"summed"` scores that model by Luce choice). The
+    likelihood objectives use the mean choice probabilities too.
+    Learners are scored as they are simulated, so their matrices are
+    never all in memory at once.
 
 - x:
 

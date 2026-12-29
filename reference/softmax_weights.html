@@ -95,7 +95,8 @@ leaves the choice probabilities unchanged and avoids overflow.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code><a href="xsl_run.html">xsl_run()</a></code> applies it automatically to a model with a <code>phi</code> parameter
 (e.g. <code>rescorla_wagner(..., phi = 5)</code>), to the mean of the simulations'
-matrices.</p>
+matrices, or to each simulated learner's own matrix with
+<code>xslControl(scoring = "per_learner")</code>.</p>
     </div>
 
     <div class="section level2">

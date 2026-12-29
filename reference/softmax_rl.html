@@ -104,6 +104,13 @@ picks the current best guess)</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class xslMod</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>By default <code><a href="xsl_run.html">xsl_run()</a></code> scores this model by Luce choice over the
+simulated learners' summed values, which doesn't use <code>beta</code>. With
+<code>xslControl(scoring = "per_learner")</code> each learner chooses by the softmax
+policy it learned with, among the test item's alternatives.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

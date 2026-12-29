@@ -82,6 +82,12 @@ and <code>sims</code> are the last block's, and <code>blocks</code> holds each b
 fit. Each block is a separate run, so for a stochastic model the blocks'
 predictions come from independent simulated learners: right on average,
 but not one learner's trajectory.</p>
+<p>How a stochastic model's <code>n_sim</code> simulated learners are combined into a
+prediction depends on <code>control</code>'s <code>scoring</code> (see <code><a href="xslControl-class.html">xslControl()</a></code>): by
+default choice is applied to their summed matrix, and with
+<code>xslControl(scoring = "per_learner")</code> each learner answers the test alone
+and <code>perf</code> is their mean choice probability. <code>matrix</code> is the summed matrix
+either way.</p>
 <p>With a likelihood objective (<code>xslControl(objective = "binomial")</code> or
 <code>"multinomial"</code>), each fit also has <code>loglik</code>, the log-likelihood of that
 condition's human test responses, and the result has <code>loglik</code> (summed

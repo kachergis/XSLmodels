@@ -56,7 +56,8 @@
 <span>  keep_traj <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  keep_sims <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  objective <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sse"</span>, <span class="st">"binomial"</span>, <span class="st">"multinomial"</span><span class="op">)</span>,</span>
-<span>  lapse <span class="op">=</span> <span class="fl">0.01</span></span>
+<span>  lapse <span class="op">=</span> <span class="fl">0.01</span>,</span>
+<span>  scoring <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"summed"</span>, <span class="st">"per_learner"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">new_xslControl</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -125,6 +126,27 @@ response is a uniform guess among the item's alternatives rather than the
 model's choice. Keeps the likelihood finite when a model is certain and a
 participant chooses otherwise. Fit it by naming <code>"lapse"</code> in
 <code><a href="xsl_fit.html">xsl_fit()</a></code>'s <code>free</code>. Ignored by <code>"sse"</code>.</p></dd>
+
+
+<dt id="arg-scoring">scoring<a class="anchor" aria-label="anchor" href="#arg-scoring"></a></dt>
+<dd><p>How <code><a href="xsl_run.html">xsl_run()</a></code> turns a stochastic model's <code>n_sim</code> simulated
+learners into a prediction. Deterministic models are unaffected.</p><ul><li><p><code>"summed"</code> (the default): the choice rule is applied once, to the
+learners' summed (for softmax, mean) association matrix. This weights
+learners by their association strengths, and a learner with no strength
+for any of an item's alternatives drops out of the prediction. Where few
+learners know any alternative the prediction can be far too certain:
+<code><a href="propose_but_verify.html">propose_but_verify()</a></code> and <code><a href="guess_and_test.html">guess_and_test()</a></code> predict perfect accuracy
+on <code>xsl_datasets</code>' filtering conditions.</p></li>
+<li><p><code>"per_learner"</code>: each simulated learner answers the test alone, and the
+prediction is the mean of the learners' choice probabilities, as for a
+sample of participants. A learner with no strength for any alternative
+guesses uniformly. Each learner uses the model's choice rule, and
+<code><a href="softmax_rl.html">softmax_rl()</a></code>'s learners use the softmax rule, with inverse temperature
+<code>beta</code>, that they learn with (<code>"summed"</code> scores that model by Luce
+choice). The likelihood objectives use the mean choice probabilities
+too. Learners are scored as they are simulated, so their matrices are
+never all in memory at once.</p></li>
+</ul></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>

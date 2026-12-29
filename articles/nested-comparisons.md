@@ -75,13 +75,18 @@ sapply(c(rho_0 = 0, rho_5 = 5), \(r)
 objects drawn in proportion to familiarity × uncertainty, so the model
 is stochastic.
 [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
-averages `xslControl(n_sim = )` simulated learners:
+runs `xslControl(n_sim = )` simulated learners and scores their summed
+associations or, with `scoring = "per_learner"`, the mean of their
+choice probabilities:
 
 ``` r
 
 set.seed(1)
 xsl_run(uncfam_general(X = .2, B = 3, C = .97, K = 1), d, xslControl(n_sim = 50))$sse
 #> [1] 1.886384
+xsl_run(uncfam_general(X = .2, B = 3, C = .97, K = 1), d,
+        xslControl(n_sim = 50, scoring = "per_learner"))$sse
+#> [1] 1.714618
 ```
 
 ## A nested comparison

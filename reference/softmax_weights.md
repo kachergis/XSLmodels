@@ -46,7 +46,8 @@ the choice probabilities unchanged and avoids overflow.
 [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
 applies it automatically to a model with a `phi` parameter (e.g.
 `rescorla_wagner(..., phi = 5)`), to the mean of the simulations'
-matrices.
+matrices, or to each simulated learner's own matrix with
+`xslControl(scoring = "per_learner")`.
 
 ## Examples
 
