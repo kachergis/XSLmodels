@@ -24,7 +24,10 @@
 
 ## Bug fixes
 - `uncfam_sampling()`, and `uncfam_general()` with finite `K`, no longer stop with "missing value where TRUE/FALSE needed" when the training data contain only one distinct word, e.g. the first trials of an experiment with one word per trial. They also no longer stop when training contains several words but only one distinct object. `uncfam_sampling()` again gives the results it gave before it became a wrapper around `uncfam_general()`'s model (a regression in 0.5.0).
-  - The rest of the family (`uncfam()`, `uncfam_gamma()`, `uncfam_elimination()`, `uncfam_attention()`) shares the fix: one distinct object no longer stops them, and one distinct word no longer gives a "Recycling array of length 1" warning. Results on all other data are unchanged.
+  - The rest of the family (`uncfam()`, `uncfam_gamma()`, `uncfam_elimination()`, `uncfam_attention()`) shares the fix: one distinct object no longer stops them, and one distinct word no longer gives a "Recycling array of length 1" warning.
+- `pursuit()` and `uncfam_predictive()` gave wrong results, without an error, when the training data contain only one distinct word. `pursuit()` always took the first object listed as the word's first referent, instead of choosing at random among the equally good ones. `uncfam_predictive()` used the word's uncertainty in place of each object's, so it learned far too much per trial.
+- `pursuit()`, `propose_but_verify()` and `guess_and_test()` no longer stop when a trial has several words and training contains only one distinct object.
+- Results of these models change only for training with one distinct word or one distinct object. Fits to `xsl_datasets` and `kachergis_priming` are unchanged.
 
 # XSLmodels 0.5.0
 

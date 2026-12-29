@@ -55,10 +55,12 @@ propose_but_verify_model <- function(params, data, control) {
 
       # forget if runif > stored hyp strength (should be 1 non-zero entry per row)
       # identify words that have hypothesized refs
+      # (drop = FALSE: with only one object in training, m[tr_w, ] would
+      # otherwise collapse to a vector)
       if (length(tr_w) > 1) {
-        forget <- tr_w[which(runif(length(tr_w)) > rowSums(m[tr_w, ]))]
+        forget <- tr_w[which(runif(length(tr_w)) > rowSums(m[tr_w, , drop = FALSE]))]
         m[forget, ] <- 0
-        have_hypoths <- tr_w[which(rowSums(m[tr_w, ]) != 0)]
+        have_hypoths <- tr_w[which(rowSums(m[tr_w, , drop = FALSE]) != 0)]
       } else { # 1 word/trial
         if (runif(1) > sum(m[tr_w, ])) {
           m[tr_w, ] <- 0 # forgotten
@@ -75,7 +77,7 @@ propose_but_verify_model <- function(params, data, control) {
         m[w, inconsistent] <- 0
       }
       if (length(tr_w) > 1) {
-        need_hypoths <- tr_w[which(rowSums(m[tr_w, ]) == 0)] # any words that don't have a hyp
+        need_hypoths <- tr_w[which(rowSums(m[tr_w, , drop = FALSE]) == 0)] # any words that don't have a hyp
       } else if (sum(m[tr_w, ] == 0)) { # no hyp exists for this word
         need_hypoths <- tr_w
       }

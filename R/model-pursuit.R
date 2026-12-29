@@ -63,11 +63,9 @@ pursuit_model <- function(params, data, control) {
     }
     novel <- tr_w[which(freq[tr_w] == 0)] # novel words
     freq[tr_w] <- freq[tr_w] + 1 # tracks word freq
-    if (length(tr_w) == 1) {
-      have_hypoths <- tr_w[which(sum(m[tr_w, 1:ref_sz]) != 0)]
-    } else {
-      have_hypoths <- tr_w[which(rowSums(m[tr_w, 1:ref_sz]) != 0)] # words which have non-zero assocs
-    }
+    # drop = FALSE here and below: with only one word (or object) in training,
+    # m[, tr_o] (or m[tr_w, ]) would otherwise collapse to a vector
+    have_hypoths <- tr_w[which(rowSums(m[tr_w, , drop = FALSE]) != 0)] # words which have non-zero assocs
     #need_hypoths = tr_w[which(rowSums(m[tr_w,1:ref_sz])==0)] # words with zero
 
     # initialize...
@@ -75,7 +73,7 @@ pursuit_model <- function(params, data, control) {
     for (w in seq_along(novel)) {
       if (length(novel) == 0) next
       # find max assoc for each referent (including to words not on trial?)
-      max_assoc <- apply(as.matrix(m[, tr_o]), 2, max)
+      max_assoc <- apply(m[, tr_o, drop = FALSE], 2, max)
       # select one referent with minimum maximum association
       min_ref <- tr_o[which(max_assoc == min(max_assoc))]
       if (length(min_ref) > 1) min_ref <- sample(min_ref, 1) # break ties
