@@ -22,6 +22,10 @@
   - `225` (2x2): trial 32 showed object 13 with words 3 and 5. It is now object 3, as in the conditions built from the same trials (212, 213, 216 and 217).
 - The descriptions of `1olap3tr_contr`, `temp_cont_1olap2tr_contr` and `temp_cont_2olap2tr_contr` no longer say that they reorder the original 4x4 schedule, with which they share no trial. Their data are unchanged.
 
+## Bug fixes
+- `uncfam_sampling()`, and `uncfam_general()` with finite `K`, no longer stop with "missing value where TRUE/FALSE needed" when the training data contain only one distinct word, e.g. the first trials of an experiment with one word per trial. They also no longer stop when training contains several words but only one distinct object. `uncfam_sampling()` again gives the results it gave before it became a wrapper around `uncfam_general()`'s model (a regression in 0.5.0).
+  - The rest of the family (`uncfam()`, `uncfam_gamma()`, `uncfam_elimination()`, `uncfam_attention()`) shares the fix: one distinct object no longer stops them, and one distinct word no longer gives a "Recycling array of length 1" warning. Results on all other data are unchanged.
+
 # XSLmodels 0.5.0
 
 This release adds choice-level likelihood fitting, multi-block (learning-trajectory) designs, the `kachergis_priming` trajectories, `uncfam_general()`, which nests the `uncfam()` family, canonical options for `rescorla_wagner()` and `kalman_filter()`, and a softmax choice rule for any model. It also corrects several datasets and models, so **most results differ from 0.4.0**:
