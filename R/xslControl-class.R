@@ -41,6 +41,24 @@
 #'   model's choice. Keeps the likelihood finite when a model is certain and a
 #'   participant chooses otherwise. Fit it by naming `"lapse"` in
 #'   [xsl_fit()]'s `free`. Ignored by `"sse"`.
+#' @param scoring How [xsl_run()] turns a stochastic model's `n_sim` simulated
+#'   learners into a prediction. Deterministic models are unaffected.
+#'   - `"summed"` (the default): the choice rule is applied once, to the
+#'     learners' summed (for softmax, mean) association matrix. This weights
+#'     learners by their association strengths, and a learner with no strength
+#'     for any of an item's alternatives drops out of the prediction. Where few
+#'     learners know any alternative the prediction can be far too certain:
+#'     [propose_but_verify()] and [guess_and_test()] predict perfect accuracy
+#'     on `xsl_datasets`' filtering conditions.
+#'   - `"per_learner"`: each simulated learner answers the test alone, and the
+#'     prediction is the mean of the learners' choice probabilities, as for a
+#'     sample of participants. A learner with no strength for any alternative
+#'     guesses uniformly. Each learner uses the model's choice rule, and
+#'     [softmax_rl()]'s learners use the softmax rule, with inverse temperature
+#'     `beta`, that they learn with (`"summed"` scores that model by Luce
+#'     choice). The likelihood objectives use the mean choice probabilities
+#'     too. Learners are scored as they are simulated, so their matrices are
+#'     never all in memory at once.
 #'
 #' @return An object of class xslControl
 #' @export
@@ -48,14 +66,16 @@ xslControl <- function(reps = 1, start_matrix = NULL, test_noise = 0,
                        n_sim = 500, verbose = FALSE,
                        keep_traj = FALSE, keep_sims = FALSE,
                        objective = c("sse", "binomial", "multinomial"),
-                       lapse = .01) {
+                       lapse = .01,
+                       scoring = c("summed", "per_learner")) {
   objective <- match.arg(objective)
+  scoring <- match.arg(scoring)
   validate_xslControl(
     new_xslControl(list(reps = reps, start_matrix = start_matrix,
                         test_noise = test_noise, n_sim = n_sim,
                         verbose = verbose, keep_traj = keep_traj,
                         keep_sims = keep_sims, objective = objective,
-                        lapse = lapse))
+                        lapse = lapse, scoring = scoring))
   )
 
 }
@@ -64,7 +84,7 @@ xslControl <- function(reps = 1, start_matrix = NULL, test_noise = 0,
 validate_xslControl <- function(x) {
   stopifnot(all(names(x) %in%
                   c("reps", "start_matrix", "test_noise", "n_sim", "verbose",
-                    "keep_traj", "keep_sims", "objective", "lapse")))
+                    "keep_traj", "keep_sims", "objective", "lapse", "scoring")))
 
   stopifnot(typeof(x$reps) %in% c("double", "integer"))
   stopifnot(round(x$reps) == x$reps)
@@ -86,6 +106,7 @@ validate_xslControl <- function(x) {
   # absent in an xslControl built by an older version
   stopifnot(is.null(x$objective) || x$objective %in% c("sse", "binomial", "multinomial"))
   stopifnot(is.null(x$lapse) || (is.numeric(x$lapse) && x$lapse >= 0 && x$lapse <= 1))
+  stopifnot(is.null(x$scoring) || x$scoring %in% c("summed", "per_learner"))
 
   x
 }

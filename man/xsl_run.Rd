@@ -30,6 +30,13 @@ fit. Each block is a separate run, so for a stochastic model the blocks'
 predictions come from independent simulated learners: right on average,
 but not one learner's trajectory.
 
+How a stochastic model's \code{n_sim} simulated learners are combined into a
+prediction depends on \code{control}'s \code{scoring} (see \code{\link[=xslControl]{xslControl()}}): by
+default choice is applied to their summed matrix, and with
+\code{xslControl(scoring = "per_learner")} each learner answers the test alone
+and \code{perf} is their mean choice probability. \code{matrix} is the summed matrix
+either way.
+
 With a likelihood objective (\code{xslControl(objective = "binomial")} or
 \code{"multinomial"}), each fit also has \code{loglik}, the log-likelihood of that
 condition's human test responses, and the result has \code{loglik} (summed

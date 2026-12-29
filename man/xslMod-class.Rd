@@ -15,7 +15,8 @@ xslMod(
   model,
   params = numeric(),
   stochastic = logical(),
-  supports_start_matrix = FALSE
+  supports_start_matrix = FALSE,
+  softmax_param = NULL
 )
 
 new_xslMod(x = list())
@@ -36,6 +37,12 @@ new_xslMod(x = list())
 \item{supports_start_matrix}{Logical: does \code{model} initialize from
 \code{control$start_matrix}? \code{xsl_run()} errors if a start matrix is supplied
 to a model that doesn't, rather than letting it be silently ignored.}
+
+\item{softmax_param}{Optional name of the parameter that is a simulated
+learner's own softmax inverse temperature (e.g. \code{"beta"} for
+\code{\link[=softmax_rl]{softmax_rl()}}). Per-learner scoring (\code{xslControl(scoring = "per_learner")}) then has each learner choose by softmax over its
+associations with that temperature. Unlike a parameter named \code{phi}, it
+has no effect on the default, summed scoring.}
 }
 \value{
 An object of class xslMod

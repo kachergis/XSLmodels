@@ -16,7 +16,11 @@ choice_probabilities(
 )
 }
 \arguments{
-\item{m}{A word-by-object matrix, e.g. \code{xsl_run(mod, data)$fits[[1]]$matrix}.}
+\item{m}{A word-by-object matrix, e.g. \code{xsl_run(mod, data)$fits[[1]]$matrix},
+or a list of them, one per simulated learner, whose choice probabilities
+are averaged. The list form is what \code{\link[=xsl_run]{xsl_run()}} scores with
+\code{xslControl(scoring = "per_learner")}; get the learners' matrices by
+also setting \code{keep_sims = TRUE}: \verb{lapply(fit$sims, \\(s) s$matrix)}.}
 
 \item{data}{The \code{xslData} condition \code{m} was learned from.}
 
@@ -32,11 +36,13 @@ return (\code{m} should then be that block's matrix, e.g.
 
 \item{phi}{Optional softmax inverse temperature (a model's \code{phi}; see
 \code{\link[=softmax_weights]{softmax_weights()}}). For a stochastic model, pass the mean matrix,
-\code{matrix / n_sim}, as \code{\link[=xsl_run]{xsl_run()}} scores it.}
+\code{matrix / n_sim}, as \code{\link[=xsl_run]{xsl_run()}} scores it by default. For
+\code{\link[=softmax_rl]{softmax_rl()}}'s individual learners, \code{phi} is the model's \code{beta}.}
 
 \item{rule, mu}{The choice rule and its mutual-exclusivity strength (a
 model's \code{choice_rule} and \code{mu}; see \code{\link[=remember_guess]{remember_guess()}}). For a
-stochastic model with \code{rule = "remember_guess"}, pass the mean matrix.}
+stochastic model with \code{rule = "remember_guess"}, pass the mean matrix, or
+the learners' matrices under per-learner scoring.}
 }
 \value{
 A tibble with one row per test item: \code{item}, \code{correct} (the

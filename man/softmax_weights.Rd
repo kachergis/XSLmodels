@@ -31,7 +31,8 @@ gives objects a word has never been paired with nonzero probability.
 \details{
 \code{\link[=xsl_run]{xsl_run()}} applies it automatically to a model with a \code{phi} parameter
 (e.g. \code{rescorla_wagner(..., phi = 5)}), to the mean of the simulations'
-matrices.
+matrices, or to each simulated learner's own matrix with
+\code{xslControl(scoring = "per_learner")}.
 }
 \examples{
 m <- matrix(c(1, -.5, 0, .2), 2, dimnames = list(1:2, 1:2))
