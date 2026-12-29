@@ -8,7 +8,7 @@ matrix}
 get_perf(m, d = NULL, rule = c("luce", "remember_guess"), mu = 0)
 }
 \arguments{
-\item{m}{A square matrix representing the model's knowledge, where rows
+\item{m}{A matrix representing the model's knowledge, where rows
 correspond to words and columns correspond to referents. The diagonal
 elements represent correct associations, and off-diagonal elements
 represent incorrect associations.}
@@ -43,6 +43,11 @@ choice rule is applied -- Luce choice is undefined for negative values,
 and would otherwise yield "probabilities" outside [0, 1] -- matching
 \code{\link[=predict_referent]{predict_referent()}}. A word whose associations are then all 0 is
 answered at chance (\code{1 / ncol(m)}).
+
+Word i's correct referent is the i-th object. If \code{m} has more words than
+objects (e.g. a model trained on only the first trials of an experiment),
+the words without one get 0 under either choice rule: their referent is
+not among the alternatives, so no choice, or guess, is correct.
 }
 \examples{
 x <- xsl_run(baseline(), get_example_ambiguous_condition())

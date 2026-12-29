@@ -22,6 +22,11 @@
   - `225` (2x2): trial 32 showed object 13 with words 3 and 5. It is now object 3, as in the conditions built from the same trials (212, 213, 216 and 217).
 - The descriptions of `1olap3tr_contr`, `temp_cont_1olap2tr_contr` and `temp_cont_2olap2tr_contr` no longer say that they reorder the original 4x4 schedule, with which they share no trial. Their data are unchanged.
 
+## Bug fixes
+- `get_perf()`, and so `xsl_run()` on data without a `test`, gave wrong accuracies when training contains more distinct words than objects, e.g. when only the first trials of an experiment are used, or on `rollins_corpus` and `fm_corpus`. Words beyond the last object were given another word's association divided by their own total, which could exceed 1, sometimes with the warning "longer object length is not a multiple of shorter object length". They now get 0, as under `rule = "remember_guess"`: their referent is not among the alternatives, so no choice is correct.
+  - `fazly()` with a `theta`, `tilles()` and `softmax_rl()` have the same fix for the accuracies they compute themselves, which `xsl_run()` returns in `responses`. `softmax_rl()` gave `NA`.
+  - Results on data with at least as many objects as words, including every condition in `xsl_datasets`, are unchanged. So are association matrices, and the corpus F-scores computed from them.
+
 # XSLmodels 0.5.0
 
 This release adds choice-level likelihood fitting, multi-block (learning-trajectory) designs, the `kachergis_priming` trajectories, `uncfam_general()`, which nests the `uncfam()` family, canonical options for `rescorla_wagner()` and `kalman_filter()`, and a softmax choice rule for any model. It also corrects several datasets and models, so **most results differ from 0.4.0**:

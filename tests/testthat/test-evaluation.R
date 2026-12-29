@@ -236,3 +236,31 @@ test_that("n_responses() falls back to n_subj x items without a response_matrix"
   expect_equal(n_responses(d1), 20)
   expect_equal(n_responses(list(d1, d2)), 20 + sum(d2$response_matrix))
 })
+
+test_that("get_perf() gives 0 to words beyond the last object", {
+  # regression test: diag(m) is shorter than nrow(m) here, and was recycled, so
+  # word 3 got word 1's association divided by its own total (4 / 2)
+  m <- matrix(c(4, 1,
+                1, 3,
+                1, 1,
+                0, 0), 4, byrow = TRUE, dimnames = list(letters[1:4], c("x", "y")))
+  expect_no_warning(p <- get_perf(m))
+  # word 4 has no associations, but its guess can't be correct either
+  expect_equal(p, c(a = .8, b = .75, c = 0, d = 0))
+  expect_equal(get_perf(m, d = 2), c(a = 16 / 17, b = .9, c = 0, d = 0))
+  rg <- get_perf(m, rule = "remember_guess")
+  expect_equal(rg[c("c", "d")], c(c = 0, d = 0))
+  # not a multiple of the number of objects, which also used to warn
+  expect_no_warning(p3 <- get_perf(m[1:3, ]))
+  expect_equal(p3, p[1:3])
+  # one object
+  expect_equal(get_perf(m[, "x", drop = FALSE]), c(a = 1, b = 0, c = 0, d = 0))
+})
+
+test_that("get_perf() is unchanged with as many objects as words, or more", {
+  m <- matrix(c(4, 1, 0,
+                0, 0, 0), 2, byrow = TRUE, dimnames = list(1:2, 1:3))
+  expect_equal(get_perf(m), c("1" = .8, "2" = 1 / 3))
+  expect_equal(get_perf(m[, 1:2]), c("1" = .8, "2" = 1 / 2))
+  expect_equal(get_perf(unname(m)), c(.8, 1 / 3))
+})

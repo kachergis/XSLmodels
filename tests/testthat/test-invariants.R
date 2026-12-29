@@ -92,3 +92,22 @@ test_that("every registered model gives valid predictions on multi-block data", 
     expect_true(is.finite(f$loglik), info = nm)
   }
 })
+
+test_that("every registered model scores training with more words than objects", {
+  # e.g. the first trials of an experiment: words 3 and 4 have no object in the
+  # same position, so no choice is correct for them. Their scores were
+  # recycled from words 1 and 2, and could exceed 1 (or were NA in
+  # softmax_rl()'s per-simulation `responses`)
+  dat <- xslData(train = list(words = list(1:2, 3:4, c(1, 3), c(2, 4)),
+                              objects = list(1:2, 1:2, 1:2, 1:2)))
+  for (nm in names(registry)) {
+    set.seed(1)
+    expect_no_warning(f <- xsl_run(registry[[nm]]$constructor(), dat, control = xslControl(n_sim = 5))$fits[[1]])
+    expect_equal(dim(f$matrix), c(4, 2), info = nm)
+    for (p in list(f$perf, f$responses)) {
+      expect_true(all(p >= 0 & p <= 1), info = nm)
+    }
+    expect_equal(unname(f$perf[3:4]), c(0, 0), info = nm)
+    expect_true(all(f$responses[, 3:4] == 0), info = nm)
+  }
+})

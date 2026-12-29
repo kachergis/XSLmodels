@@ -63,8 +63,9 @@ softmax_rl_model <- function(params, data, control) {
       if (keep_traj) traj[[index]] <- q
     }
     # test-time choice uses the same softmax policy the model learned
-    # with, rather than a different (e.g. Luce/get_perf) decision rule
-    perf[rep, ] <- vapply(seq_len(voc_sz), \(w) softmax(q[w, ])[w], numeric(1))
+    # with, rather than a different (e.g. Luce/get_perf) decision rule; as in
+    # get_perf(), a word beyond the last object has no correct choice
+    perf[rep, ] <- vapply(seq_len(voc_sz), \(w) if (w > ref_sz) 0 else softmax(q[w, ])[w], numeric(1))
   }
   xslFit(perf = perf, matrix = q, traj = traj)
 }
