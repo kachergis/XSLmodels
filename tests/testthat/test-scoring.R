@@ -187,3 +187,22 @@ test_that("models can be fit and cross-validated with per-learner scoring", {
                                    deoptim_control = de, seed = 1)
   expect_true(all(is.finite(cv$test_sse)))
 })
+
+test_that("per-learner scoring uses the remember-or-guess rule, with and without mu", {
+  data <- c(conds, list(kachergis_priming[["4x4 3/6/9x"]]))
+  for (mu in c(0, 2)) {
+    mod <- yf2015(sigma = .57, lambda = .17, gamma = 1.62, mu = mu)
+    expect_true(mod$stochastic)
+    r <- per_learner(mod, data, n_sim = 4, keep_sims = TRUE, objective = "multinomial", lapse = .05)
+    for (f in c(r$fits[1:3], r$fits[[4]]$blocks)) {
+      items <- if (length(f$data$test)) f$data$test else list(words = as.list(1:18), objects = rep(list(1:18), 18))
+      probs <- lapply(seq_along(items$words), \(i) rowMeans(vapply(f$sims, \(s) {
+        remember_guess(s$matrix, as.character(items$words[[i]]), as.character(items$objects[[i]]), mu = mu)
+      }, numeric(length(items$objects[[i]])))))
+      expect_equal(unname(f$perf), p_correct(probs, f$data))
+      ch <- choice_probabilities(lapply(f$sims, `[[`, "matrix"), f$data, rule = "remember_guess", mu = mu, lapse = .05)
+      expect_equal(ch$p, lapply(probs, \(p) .95 * p + .05 / length(p)))
+      expect_equal(f$loglik, sum(mapply(\(h, p) dmultinom(h, prob = p, log = TRUE), ch$counts, ch$p)))
+    }
+  }
+})

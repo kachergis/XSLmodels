@@ -4,7 +4,16 @@
 \alias{choice_probabilities}
 \title{Choice probabilities for each test item, with human response counts}
 \usage{
-choice_probabilities(m, data, d = NULL, lapse = 0, block = NULL, phi = NULL)
+choice_probabilities(
+  m,
+  data,
+  d = NULL,
+  lapse = 0,
+  block = NULL,
+  phi = NULL,
+  rule = c("luce", "remember_guess"),
+  mu = 0
+)
 }
 \arguments{
 \item{m}{A word-by-object matrix, e.g. \code{xsl_run(mod, data)$fits[[1]]$matrix},
@@ -29,6 +38,11 @@ return (\code{m} should then be that block's matrix, e.g.
 \code{\link[=softmax_weights]{softmax_weights()}}). For a stochastic model, pass the mean matrix,
 \code{matrix / n_sim}, as \code{\link[=xsl_run]{xsl_run()}} scores it by default. For
 \code{\link[=softmax_rl]{softmax_rl()}}'s individual learners, \code{phi} is the model's \code{beta}.}
+
+\item{rule, mu}{The choice rule and its mutual-exclusivity strength (a
+model's \code{choice_rule} and \code{mu}; see \code{\link[=remember_guess]{remember_guess()}}). For a
+stochastic model with \code{rule = "remember_guess"}, pass the mean matrix, or
+the learners' matrices under per-learner scoring.}
 }
 \value{
 A tibble with one row per test item: \code{item}, \code{correct} (the
