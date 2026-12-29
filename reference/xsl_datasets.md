@@ -20,7 +20,9 @@ Most conditions are scored with
 the objects carry a `test` specification – for each tested word, the
 objects offered – and are scored with
 [`mafc_test()`](https://www.kachergis.com/XSLmodels/reference/mafc_test.md):
-the four 4AFC conditions (211-214), and the 12 filtering conditions
+the four 4AFC conditions (211-214), condition 204, whose 6 extra objects
+(19-24, which have no word) were not offered at test (see
+`data-raw/fix_204_224_225.R`), and the 12 filtering conditions
 (`filt*E_*L`; Kachergis, Yu, & Shiffrin, 2012). In the filtering
 conditions each word co-occurs with its own object and its partner's,
 and was tested twice: with the partner's object absent (items 1-12, own

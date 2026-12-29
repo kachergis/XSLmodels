@@ -42,6 +42,18 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="xslmodels-development-version">XSLmodels (development version)<a class="anchor" aria-label="anchor" href="#xslmodels-development-version"></a></h2>
+<div class="section level3">
+<h3 id="dataset-changes-development-version">Dataset changes<a class="anchor" aria-label="anchor" href="#dataset-changes-development-version"></a></h3>
+<ul><li>Three conditions in <code>xsl_datasets</code> are corrected. <strong>This changes fits of every model involving conditions 204, 224 and 225.</strong> Their human data (<code>accuracy</code>, <code>response_matrix</code>, <code>n_subj</code>) are unchanged. See <code>data-raw/fix_204_224_225.R</code>.
+<ul><li>
+<code>204</code> (3x4 +6o) now has a <code>test</code> offering objects 1-18 for each word. Models were scored among all 24 objects, including the 6 extra objects that have no word (19-24), but Kachergis &amp; Yu (2013) report an 18AFC test, and none of the 360 human responses is to an extra object.</li>
+<li>
+<code>224</code> (3x3): objects 10 and 12 were exchanged between trials 26 and 36, so words 10 and 12 each appeared once without their object. Every trial now shows its words’ objects, as in the order file and in the conditions built from the same trials (214 and 218).</li>
+<li>
+<code>225</code> (2x2): trial 32 showed object 13 with words 3 and 5. It is now object 3, as in the conditions built from the same trials (212, 213, 216 and 217).</li>
+</ul></li>
+<li>The descriptions of <code>1olap3tr_contr</code>, <code>temp_cont_1olap2tr_contr</code> and <code>temp_cont_2olap2tr_contr</code> no longer say that they reorder the original 4x4 schedule, with which they share no trial. Their data are unchanged.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="xslmodels-050">XSLmodels 0.5.0<a class="anchor" aria-label="anchor" href="#xslmodels-050"></a></h2><p class="text-muted">CRAN release: 2026-11-10</p>

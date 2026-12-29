@@ -101,11 +101,11 @@ cross_validated_group_fits(decay(C = 0.98), xsl_datasets[1:6],
 #> Iteration: 3 bestvalit: 0.276413 bestmemit:    0.989890
 #> Iteration: 4 bestvalit: 0.276413 bestmemit:    0.989890
 #> Iteration: 5 bestvalit: 0.276413 bestmemit:    0.989890
-#> Iteration: 1 bestvalit: 0.233286 bestmemit:    0.889506
-#> Iteration: 2 bestvalit: 0.233286 bestmemit:    0.889506
-#> Iteration: 3 bestvalit: 0.233286 bestmemit:    0.889506
-#> Iteration: 4 bestvalit: 0.233286 bestmemit:    0.889506
-#> Iteration: 5 bestvalit: 0.233286 bestmemit:    0.889506
+#> Iteration: 1 bestvalit: 0.249952 bestmemit:    0.889506
+#> Iteration: 2 bestvalit: 0.249952 bestmemit:    0.889506
+#> Iteration: 3 bestvalit: 0.249952 bestmemit:    0.828260
+#> Iteration: 4 bestvalit: 0.249952 bestmemit:    0.884314
+#> Iteration: 5 bestvalit: 0.249952 bestmemit:    0.884314
 #> $folds
 #> $folds$`1`
 #> $folds$`1`$params
@@ -116,33 +116,33 @@ cross_validated_group_fits(decay(C = 0.98), xsl_datasets[1:6],
 #> [1] 0.2764133
 #> 
 #> $folds$`1`$test_sse
-#> [1] 0.2332857
+#> [1] 0.2499524
 #> 
 #> 
 #> $folds$`2`
 #> $folds$`2`$params
 #>         C 
-#> 0.8895055 
+#> 0.8843144 
 #> 
 #> $folds$`2`$train_sse
-#> [1] 0.2332857
+#> [1] 0.2499524
 #> 
 #> $folds$`2`$test_sse
-#> [1] 0.3035583
+#> [1] 0.3054996
 #> 
 #> 
 #> 
 #> $params
 #>           C
 #> 1 0.9898899
-#> 2 0.8895055
+#> 2 0.8843144
 #> 
 #> $train_sse
 #>         1         2 
-#> 0.2764133 0.2332857 
+#> 0.2764133 0.2499524 
 #> 
 #> $test_sse
 #>         1         2 
-#> 0.2332857 0.3035583 
+#> 0.2499524 0.3054996 
 #> 
 ```

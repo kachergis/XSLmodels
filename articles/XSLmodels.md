@@ -276,7 +276,7 @@ head(datasets)
 #> 1     1   201       3x4       36      18        18         25    FALSE
 #> 2     2   202  3x4 1/.5       36      18        18         25    FALSE
 #> 3     3   203 3x4 1/.66       36      18        18         25    FALSE
-#> 4     4   204   3x4 +6o       36      18        24         20    FALSE
+#> 4     4   204   3x4 +6o       36      18        24         20     TRUE
 #> 5     5   205       2x4       54      18        18         33    FALSE
 #> 6     6   206 3x3 +1w/o       54      18        18         39    FALSE
 ```
@@ -568,15 +568,15 @@ data.frame(
   row.names = NULL
 )
 #>                          condition decay_sse baseline_sse
-#> 1                Interleaved, kids 0.1560054    0.1758034
-#> 2              Interleaved, adults 0.1556145    0.1666667
-#> 3                     Massed, kids 0.1374258    0.1390123
-#> 4                   Massed, adults 0.1134279    0.1133333
-#> 5     Unstructured (order 1), kids 0.4451216    0.4506173
-#> 6   Unstructured (order 2/3), kids 0.4965327    0.4843750
-#> 7 Unstructured (order 2/3), adults 1.0515461    1.0733333
-#> 8            High Initial Accuracy 0.2919295    0.1846444
-#> 9             Low Initial Accuracy 0.1920520    0.1146664
+#> 1                Interleaved, kids 0.1719797    0.1758034
+#> 2              Interleaved, adults 0.1761565    0.1666667
+#> 3                     Massed, kids 0.1446198    0.1390123
+#> 4                   Massed, adults 0.1164433    0.1133333
+#> 5     Unstructured (order 1), kids 0.4984115    0.4506173
+#> 6   Unstructured (order 2/3), kids 0.5767296    0.4843750
+#> 7 Unstructured (order 2/3), adults 1.0881479    1.0733333
+#> 8            High Initial Accuracy 0.3590763    0.1846444
+#> 9             Low Initial Accuracy 0.2447967    0.1146664
 ```
 
 A model that fits `xsl_datasets` well but does worse than

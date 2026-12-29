@@ -106,9 +106,9 @@ labels <- vapply(xsl_datasets, `[[`, "", "label")
 conds <- xsl_datasets[labels %in% c("215", "216", "219", "220", "225")]
 run <- xsl_run(rich_get_richer(C = .97, eps = .5), conds)
 run$sse
-#> [1] 0.6263171
+#> [1] 0.6105207
 xsl_run(baseline(), conds)$sse
-#> [1] 2.189507
+#> [1] 2.176312
 ```
 
 ### Fitting it
@@ -127,11 +127,11 @@ fit <- xsl_fit(rich_get_richer(C = .97, eps = .5), conds,
                deoptim_control = DEoptim::DEoptim.control(NP = 20, itermax = 15, trace = FALSE))
 fit[[1]]$optim$bestmem
 #>         C       eps 
-#> 0.9950217 0.2308525
+#> 0.9916939 0.2384303
 fit[[1]]$optim$bestval
-#> [1] 0.2977749
+#> [1] 0.2844145
 fit[[1]]$restarts
-#> [1] 0.2979941 0.2977749
+#> [1] 0.2844145 0.2849693
 fitted <- update_params(rich_get_richer(C = .97, eps = .5), fit[[1]]$optim$bestmem,
                         free = c("C", "eps"))
 ```
@@ -222,7 +222,7 @@ individual choices:
 
 f <- xsl_run(fitted, my_data)$fits[[1]]
 f$perf
-#> [1] 0.7543542 0.6300001 0.6299896
+#> [1] 0.7537100 0.6279773 0.6279714
 ch <- choice_probabilities(f$matrix, my_data)
 ch
 #> # A tibble: 3 × 5

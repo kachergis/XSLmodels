@@ -166,9 +166,9 @@ co-occurrence <code><a href="../reference/baseline.html">baseline()</a></code> f
 <span><span class="va">conds</span> <span class="op">&lt;-</span> <span class="va">xsl_datasets</span><span class="op">[</span><span class="va">labels</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"215"</span>, <span class="st">"216"</span>, <span class="st">"219"</span>, <span class="st">"220"</span>, <span class="st">"225"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/xsl_run.html">xsl_run</a></span><span class="op">(</span><span class="fu">rich_get_richer</span><span class="op">(</span>C <span class="op">=</span> <span class="fl">.97</span>, eps <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span>, <span class="va">conds</span><span class="op">)</span></span>
 <span><span class="va">run</span><span class="op">$</span><span class="va">sse</span></span>
-<span><span class="co">#&gt; [1] 0.6263171</span></span>
+<span><span class="co">#&gt; [1] 0.6105207</span></span>
 <span><span class="fu"><a href="../reference/xsl_run.html">xsl_run</a></span><span class="op">(</span><span class="fu"><a href="../reference/baseline.html">baseline</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">conds</span><span class="op">)</span><span class="op">$</span><span class="va">sse</span></span>
-<span><span class="co">#&gt; [1] 2.189507</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2.176312</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="fitting-it">Fitting it<a class="anchor" aria-label="anchor" href="#fitting-it"></a>
@@ -185,11 +185,11 @@ fit.</p>
 <span>               deoptim_control <span class="op">=</span> <span class="fu">DEoptim</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DEoptim/man/DEoptim.control.html" class="external-link">DEoptim.control</a></span><span class="op">(</span>NP <span class="op">=</span> <span class="fl">20</span>, itermax <span class="op">=</span> <span class="fl">15</span>, trace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">optim</span><span class="op">$</span><span class="va">bestmem</span></span>
 <span><span class="co">#&gt;         C       eps </span></span>
-<span><span class="co">#&gt; 0.9950217 0.2308525</span></span>
+<span><span class="co">#&gt; 0.9916939 0.2384303</span></span>
 <span><span class="va">fit</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">optim</span><span class="op">$</span><span class="va">bestval</span></span>
-<span><span class="co">#&gt; [1] 0.2977749</span></span>
+<span><span class="co">#&gt; [1] 0.2844145</span></span>
 <span><span class="va">fit</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">restarts</span></span>
-<span><span class="co">#&gt; [1] 0.2979941 0.2977749</span></span>
+<span><span class="co">#&gt; [1] 0.2844145 0.2849693</span></span>
 <span><span class="va">fitted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/update_params.html">update_params</a></span><span class="op">(</span><span class="fu">rich_get_richer</span><span class="op">(</span>C <span class="op">=</span> <span class="fl">.97</span>, eps <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span>, <span class="va">fit</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">optim</span><span class="op">$</span><span class="va">bestmem</span>,</span>
 <span>                        free <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C"</span>, <span class="st">"eps"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -280,7 +280,7 @@ the individual choices:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/xsl_run.html">xsl_run</a></span><span class="op">(</span><span class="va">fitted</span>, <span class="va">my_data</span><span class="op">)</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">f</span><span class="op">$</span><span class="va">perf</span></span>
-<span><span class="co">#&gt; [1] 0.7543542 0.6300001 0.6299896</span></span>
+<span><span class="co">#&gt; [1] 0.7537100 0.6279773 0.6279714</span></span>
 <span><span class="va">ch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/choice_probabilities.html">choice_probabilities</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">matrix</span>, <span class="va">my_data</span><span class="op">)</span></span>
 <span><span class="va">ch</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
