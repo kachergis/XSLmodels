@@ -6,7 +6,7 @@
 #' probability of correctly identifying each referent based on the knowledge
 #' matrix, providing a measure of model performance per item.
 #'
-#' @param m A square matrix representing the model's knowledge, where rows
+#' @param m A matrix representing the model's knowledge, where rows
 #'   correspond to words and columns correspond to referents. The diagonal
 #'   elements represent correct associations, and off-diagonal elements
 #'   represent incorrect associations.
@@ -30,6 +30,11 @@
 #'   and would otherwise yield "probabilities" outside \[0, 1\] -- matching
 #'   [predict_referent()]. A word whose associations are then all 0 is
 #'   answered at chance (`1 / ncol(m)`).
+#'
+#'   Word i's correct referent is the i-th object. If `m` has more words than
+#'   objects (e.g. a model trained on only the first trials of an experiment),
+#'   the words without one get 0 under either choice rule: their referent is
+#'   not among the alternatives, so no choice, or guess, is correct.
 #' @export
 #'
 #' @examples
@@ -48,7 +53,16 @@ get_perf <- function(m, d = NULL, rule = c("luce", "remember_guess"), mu = 0) {
     return(stats::setNames(out, rownames(m)))
   }
   tot <- rowSums(m)
-  ifelse(tot > 0, diag(m) / tot, 1 / ncol(m))
+  perf <- ifelse(tot > 0, correct_strengths(m) / tot, 1 / ncol(m))
+  perf[seq_len(nrow(m)) > ncol(m)] <- 0 # not even a guess is correct
+  perf
+}
+
+# Each word's association with its correct referent, the object in the same
+# position: 0 for words beyond the last object. diag(m) alone is shorter than
+# nrow(m) when there are more words than objects, and would be recycled.
+correct_strengths <- function(m) {
+  c(unname(diag(m)), numeric(max(nrow(m) - ncol(m), 0)))
 }
 
 #' Softmax choice weights

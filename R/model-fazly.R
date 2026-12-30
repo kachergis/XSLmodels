@@ -81,7 +81,7 @@ fazly_model <- function(params, data, control) {
       if (!is.null(theta)) lexicon[which(probs > theta)] <- 1 # add to lexicon
     }
     if (!is.null(theta)) {
-      perf[rep, ] <- diag(lexicon) / rowSums(lexicon + 1e-12)
+      perf[rep, ] <- correct_strengths(lexicon) / rowSums(lexicon + 1e-12)
     } else {
       perf[rep, ] <- get_perf(probs)
     }

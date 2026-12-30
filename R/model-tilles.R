@@ -177,7 +177,7 @@ tilles_model <- function(params, data, control) {
   }
   t <- length(data$words)
   if (any(m < 0)) tilles_stop(params, t, NULL, "negative")
-  perf <- diag(m) / rowSums(m)
+  perf <- correct_strengths(m) / rowSums(m)
   if (any(rowSums(m) == 0)) tilles_stop(params, t, voc[rowSums(m) == 0][1], "zero")
 
   # TODO: not using reps/traj?
