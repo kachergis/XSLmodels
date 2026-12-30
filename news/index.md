@@ -131,6 +131,30 @@
 
 ### Bug fixes
 
+- [`get_perf()`](https://www.kachergis.com/XSLmodels/reference/get_perf.md),
+  and so
+  [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
+  on data without a `test`, gave wrong accuracies when training contains
+  more distinct words than objects, e.g. when only the first trials of
+  an experiment are used, or on `rollins_corpus` and `fm_corpus`. Words
+  beyond the last object were given another word’s association divided
+  by their own total, which could exceed 1, sometimes with the warning
+  “longer object length is not a multiple of shorter object length”.
+  They now get 0, as under `rule = "remember_guess"`: their referent is
+  not among the alternatives, so no choice is correct.
+  - [`fazly()`](https://www.kachergis.com/XSLmodels/reference/fazly.md)
+    with a `theta`,
+    [`tilles()`](https://www.kachergis.com/XSLmodels/reference/tilles.md)
+    and
+    [`softmax_rl()`](https://www.kachergis.com/XSLmodels/reference/softmax_rl.md)
+    have the same fix for the accuracies they compute themselves, which
+    [`xsl_run()`](https://www.kachergis.com/XSLmodels/reference/xsl_run.md)
+    returns in `responses`.
+    [`softmax_rl()`](https://www.kachergis.com/XSLmodels/reference/softmax_rl.md)
+    gave `NA`.
+  - Results on data with at least as many objects as words, including
+    every condition in `xsl_datasets`, are unchanged. So are association
+    matrices, and the corpus F-scores computed from them.
 - [`uncfam_sampling()`](https://www.kachergis.com/XSLmodels/reference/uncfam_sampling.md),
   and
   [`uncfam_general()`](https://www.kachergis.com/XSLmodels/reference/uncfam_general.md)

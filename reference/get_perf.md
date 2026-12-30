@@ -15,10 +15,10 @@ get_perf(m, d = NULL, rule = c("luce", "remember_guess"), mu = 0)
 
 - m:
 
-  A square matrix representing the model's knowledge, where rows
-  correspond to words and columns correspond to referents. The diagonal
-  elements represent correct associations, and off-diagonal elements
-  represent incorrect associations.
+  A matrix representing the model's knowledge, where rows correspond to
+  words and columns correspond to referents. The diagonal elements
+  represent correct associations, and off-diagonal elements represent
+  incorrect associations.
 
 - d:
 
@@ -58,6 +58,12 @@ outside \[0, 1\] – matching
 [`predict_referent()`](https://www.kachergis.com/XSLmodels/reference/predict_referent.md).
 A word whose associations are then all 0 is answered at chance
 (`1 / ncol(m)`).
+
+Word i's correct referent is the i-th object. If `m` has more words than
+objects (e.g. a model trained on only the first trials of an
+experiment), the words without one get 0 under either choice rule: their
+referent is not among the alternatives, so no choice, or guess, is
+correct.
 
 ## Examples
 

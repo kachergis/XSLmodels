@@ -64,7 +64,7 @@ matrix, providing a measure of model performance per item.</p>
 
 
 <dl><dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>A square matrix representing the model's knowledge, where rows
+<dd><p>A matrix representing the model's knowledge, where rows
 correspond to words and columns correspond to referents. The diagonal
 elements represent correct associations, and off-diagonal elements
 represent incorrect associations.</p></dd>
@@ -102,6 +102,10 @@ choice rule is applied – Luce choice is undefined for negative values,
 and would otherwise yield "probabilities" outside [0, 1] – matching
 <code><a href="predict_referent.html">predict_referent()</a></code>. A word whose associations are then all 0 is
 answered at chance (<code>1 / ncol(m)</code>).</p>
+<p>Word i's correct referent is the i-th object. If <code>m</code> has more words than
+objects (e.g. a model trained on only the first trials of an experiment),
+the words without one get 0 under either choice rule: their referent is
+not among the alternatives, so no choice, or guess, is correct.</p>
     </div>
 
     <div class="section level2">
