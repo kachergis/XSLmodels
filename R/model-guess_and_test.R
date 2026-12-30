@@ -47,11 +47,9 @@ guess_and_test_model <- function(params, data, control) {
       # forget randomly-selected hypotheses
       forget <- tr_w[runif(length(tr_w)) < f]
       m[forget, ] <- m[forget, ] * 0
-      if (length(tr_w) == 1) {
-        have_hypoths <- tr_w[which(sum(m[tr_w, ]) != 0)]
-      } else {
-        have_hypoths <- tr_w[which(rowSums(m[tr_w, ]) != 0)] # throw out inconsistent ones
-      }
+      # drop = FALSE: m[tr_w, ] would collapse to a vector for a single word, or
+      # when only one object appears in training
+      have_hypoths <- tr_w[which(rowSums(m[tr_w, , drop = FALSE]) != 0)] # throw out inconsistent ones
       for (w in have_hypoths) {
         # disconfirm if the word's single stored hypothesis (a column
         # position) is not among the objects present on this trial
@@ -59,11 +57,7 @@ guess_and_test_model <- function(params, data, control) {
       }
 
       # make new hypotheses
-      if (length(tr_w) == 1) {
-        need_hypoths <- tr_w[which(sum(m[tr_w, ]) == 0)]
-      } else {
-        need_hypoths <- tr_w[which(rowSums(m[tr_w, ]) == 0)]
-      }
+      need_hypoths <- tr_w[which(rowSums(m[tr_w, , drop = FALSE]) == 0)]
       store <- need_hypoths[runif(length(need_hypoths)) < sa]
       # tr_o[sample.int(...)] rather than sample(tr_o, ...) -- the latter
       # samples from 1:tr_o when tr_o is a single number (a 1-object trial)

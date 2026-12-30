@@ -49,8 +49,9 @@ uncfam_predictive_model <- function(params, data, control) {
 
       m <- update_known(m, tr_w, tr_o) # what's been seen so far?
 
-      # objects' uncertainty, computed before decay
-      ent_o <- exp(B * apply(as.matrix(m[, tr_o]), 2, nonneg_shannon_entropy))
+      # objects' uncertainty, computed before decay (drop = FALSE: with only one
+      # word in training, m[, tr_o] would otherwise collapse to a vector)
+      ent_o <- exp(B * apply(m[, tr_o, drop = FALSE], 2, nonneg_shannon_entropy))
 
       m <- m * C # decay everything
 

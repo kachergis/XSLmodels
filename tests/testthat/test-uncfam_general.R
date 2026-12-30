@@ -128,9 +128,7 @@ test_that("a short-term trace favours a pairing repeated on the previous trial",
   d <- xslData(train = list(words = list(1, 1, 1, 1, 1), objects = list(1, 1, 2, 2, c(1, 2))))
   share_12 <- function(rho) {
     mod <- uncfam_general(X = .5, B = 0, C = 1, rho = rho, Cs = .5)
-    # single word/object trials trigger R's "recycling array of length 1"
-    # deprecation warning in the shared uncfam() arithmetic (also in uncfam())
-    f <- suppressWarnings(mod$model(mod$params, d$train, xslControl(keep_traj = TRUE)))
+    f <- mod$model(mod$params, d$train, xslControl(keep_traj = TRUE))
     gain <- f$traj[[5]] - f$traj[[4]]
     gain[1, 2] / sum(gain[1, ])
   }
@@ -141,4 +139,50 @@ test_that("short-term trace combines with other extensions and stays valid", {
   fit <- run(uncfam_general(X = .2, B = 3, C = .95, gamma = 2, eps = 1, rho = 3, Cs = .3, K = 1), seed = 2)
   expect_true(all(is.finite(fit$matrix)))
   expect_true(all(fit$perf >= 0 & fit$perf <= 1))
+})
+
+# expected values are from uncfam_sampling()'s original standalone
+# implementation (commit e70c10c), same seed
+sampling_matrix <- function(mod, train) {
+  set.seed(1)
+  fit <- xsl_run(mod, xslData(train = train), control = xslControl(n_sim = 200))$fits[[1]]
+  list(matrix = unname(fit$matrix), perf = unname(fit$perf))
+}
+
+test_that("sampled attention works when training has only one distinct word", {
+  fus <- uncfam_sampling(X = .16, B = 15, C = .99, K = 1)
+  general <- uncfam_general(X = .16, B = 15, C = .99, K = 1)
+
+  one_trial <- list(words = list(1), objects = list(1:5))
+  a <- sampling_matrix(fus, one_trial)
+  expect_equal(a$matrix, matrix(c(7.58, 6.62, 9.18, 8.86, 9.66), 1))
+  expect_equal(a$perf, 0.18090692124105)
+  expect_identical(sampling_matrix(general, one_trial), a)
+
+  two_trials <- list(words = list(1, 1), objects = list(1:5, 3:7))
+  b <- sampling_matrix(fus, two_trials)
+  expect_equal(b$matrix, matrix(c(9.5634, 6.8706, 16.621, 17.0946, 16.2914, 5.82, 5.18), 1))
+  expect_equal(b$perf, 0.123492723492724)
+  expect_identical(sampling_matrix(general, two_trials), b)
+
+  # with the family's other extensions on
+  all_on <- uncfam_general(X = .16, B = 2, C = .9, gamma = .5, eps = .5, kappa = 1, K = 2, rho = .5)
+  expect_true(all(is.finite(sampling_matrix(all_on, two_trials)$matrix)))
+})
+
+test_that("the uncfam family works when training has only one distinct object", {
+  train <- list(words = list(c(1, 2), 1), objects = list(1, 1))
+  fus <- sampling_matrix(uncfam_sampling(X = .16, B = 15, C = .99, K = 1), train)
+  expect_equal(fus$matrix, matrix(c(49.8002, 17.8002), 2))
+  det <- uncfam(X = .16, B = 2, C = .9)
+  expect_true(all(is.finite(det$model(det$params, train, xslControl())$matrix)))
+})
+
+test_that("deterministic allocation on a single word gives no warning", {
+  det <- uncfam(X = .16, B = 2, C = .9)
+  expect_no_warning(
+    fit <- det$model(det$params, list(words = list(1), objects = list(1:5)), xslControl())
+  )
+  # the trial's weight is shared equally: .01 * C + X / 5
+  expect_equal(unname(fit$matrix), matrix(.01 * .9 + .16 / 5, 1, 5))
 })
