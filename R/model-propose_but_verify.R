@@ -76,9 +76,10 @@ propose_but_verify_model <- function(params, data, control) {
         inconsistent <- setdiff(hypo, tr_o) # hyp not on trial, disconfirmed
         m[w, inconsistent] <- 0
       }
+      need_hypoths <- tr_w[0] # not the previous trial's
       if (length(tr_w) > 1) {
         need_hypoths <- tr_w[which(rowSums(m[tr_w, , drop = FALSE]) == 0)] # any words that don't have a hyp
-      } else if (sum(m[tr_w, ] == 0)) { # no hyp exists for this word
+      } else if (sum(m[tr_w, ]) == 0) { # no hyp exists for this word
         need_hypoths <- tr_w
       }
       store <- need_hypoths
