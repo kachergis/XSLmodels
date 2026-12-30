@@ -168,9 +168,21 @@
   [`guess_and_test()`](https://www.kachergis.com/XSLmodels/reference/guess_and_test.md)
   no longer stop when a trial has several words and training contains
   only one distinct object.
-- Results of these models change only for training with one distinct
+- These three fixes change results only for training with one distinct
   word or one distinct object. Fits to `xsl_datasets` and
   `kachergis_priming` are unchanged.
+- [`propose_but_verify()`](https://www.kachergis.com/XSLmodels/reference/propose_but_verify.md)
+  proposed a new random referent on one-word trials even when it had
+  just confirmed its hypothesis, so a learner could hold several
+  hypotheses for a word. It now keeps and strengthens a confirmed
+  hypothesis, as it already did on trials with several words, and holds
+  at most one per word. **This changes
+  [`propose_but_verify()`](https://www.kachergis.com/XSLmodels/reference/propose_but_verify.md)’s
+  fits to `xsl_datasets`**, through its four conditions with one word
+  per trial (`211`, `215`, `221` and `222`); its predictions for the
+  other 43 are unchanged. Its results also change for other training
+  with one-word trials, including `koehne2013`, `rollins_corpus` and
+  `fm_corpus`. Earlier fits of this model should be rerun.
 
 ## XSLmodels 0.5.0
 
